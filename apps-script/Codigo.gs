@@ -76,7 +76,7 @@ function configurar() {
   metricas.getRange(1, 1, 1000, 3).setNumberFormat('@');
   metricas.getRange(1, 9, 1000, 2).setNumberFormat('@');
 
-  if (marcas.getLastRow() < 2) {
+  if (leerFilas_(marcas).length === 0) {
     marcas.getRange(2, 1, MARCAS_INICIALES.length, MARCAS_INICIALES[0].length)
       .setValues(MARCAS_INICIALES);
   }
@@ -89,7 +89,10 @@ function configurar() {
   validarLista_(ideas, 'estado', ESTADOS);
   validarLista_(metricas, 'red', REDES);
 
-  if (ideas.getLastRow() < 2) cargarEjemplos_(ideas);
+  if (leerFilas_(ideas).length === 0) {
+    cargarEjemplos_(ideas);
+    console.log('Ideas de ejemplo cargadas: 4');
+  }
 
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('TOKEN_API')) props.setProperty('TOKEN_API', nuevoToken_());
@@ -268,7 +271,7 @@ function guardarIdea_(ctx, op) {
     if (!limpio.linea && !limpio.titulo) throw falla_('La idea nueva necesita una línea');
     var nueva = { id: id, creada: ahora, estado: 'Idea', redes: 'IG,TT,FB' };
     Object.keys(limpio).forEach(function (k) { nueva[k] = limpio[k]; });
-    hoja.appendRow(cab.map(function (c) { return protegerTexto_(nueva[c] === undefined ? '' : nueva[c]); }));
+    escribirFila_(hoja, cab.map(function (c) { return protegerTexto_(nueva[c] === undefined ? '' : nueva[c]); }));
     return { ok: true, id: id, creada: true };
   }
   escribirCampos_(hoja, cab, fila, limpio);
@@ -326,7 +329,7 @@ function guardarMetrica_(ctx, op) {
     valores[n] = v;
   });
   if (fila < 0) {
-    hoja.appendRow(cab.map(function (c) { return valores[c] === undefined ? '' : valores[c]; }));
+    escribirFila_(hoja, cab.map(function (c) { return valores[c] === undefined ? '' : valores[c]; }));
   } else {
     // Al corregir una fila, un número vacío no borra el que ya estaba.
     NUMEROS.forEach(function (n) { if (valores[n] === '') delete valores[n]; });
@@ -438,6 +441,21 @@ function buscarFila_(hoja, cab, columna, valor) {
   var col = hoja.getRange(2, i + 1, hoja.getLastRow() - 1, 1).getValues();
   for (var r = 0; r < col.length; r++) if (String(col[r][0]) === valor) return r + 2;
   return -1;
+}
+
+/**
+ * Escribe en la primera fila con la columna A vacía. No se usa appendRow
+ * ni getLastRow: en Sheets cuentan las filas que solo tienen listas
+ * desplegables o formato, y las filas nuevas quedarían muy abajo.
+ */
+function escribirFila_(hoja, valores) {
+  var ultima = Math.max(hoja.getLastRow(), 1);
+  var colA = hoja.getRange(1, 1, ultima, 1).getValues();
+  var fila = 1;
+  for (var r = colA.length - 1; r >= 0; r--) {
+    if (String(colA[r][0]).trim() !== '') { fila = r + 1; break; }
+  }
+  hoja.getRange(fila + 1, 1, 1, valores.length).setValues([valores]);
 }
 
 function filaComoObjeto_(hoja, cab, fila) {

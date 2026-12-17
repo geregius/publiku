@@ -18,6 +18,7 @@ const nada = new Proxy({}, { get: (_, k) => (k === 'build' ? () => ({}) : () => 
 
 function crearHoja(nombre) {
   const datos = [];
+  let conFormato = 0;
   const ancho = () => datos.reduce((m, f) => Math.max(m, f.length), 0);
   const asegurar = (f, c) => { while (datos.length < f) datos.push([]); for (const fila of datos) while (fila.length < c) fila.push(''); };
   const limpiar = (v) => (typeof v === 'string' && v.startsWith("'") ? v.slice(1) : v);
@@ -25,7 +26,10 @@ function crearHoja(nombre) {
     const r = {
       getValues: () => Array.from({ length: nf }, (_, i) => Array.from({ length: nc }, (_, j) => datos[f - 1 + i]?.[c - 1 + j] ?? '')),
       setValues: (v) => { asegurar(f - 1 + nf, c - 1 + nc); v.forEach((fila, i) => fila.forEach((x, j) => { datos[f - 1 + i][c - 1 + j] = limpiar(x); })); return r; },
-      setValue: (x) => { asegurar(f, c); datos[f - 1][c - 1] = limpiar(x); return r; }
+      setValue: (x) => { asegurar(f, c); datos[f - 1][c - 1] = limpiar(x); return r; },
+      // Como en Sheets real: formato y listas hacen que getLastRow cuente esas filas.
+      setDataValidation: () => { conFormato = Math.max(conFormato, f - 1 + nf); return px; },
+      setNumberFormat: () => { conFormato = Math.max(conFormato, f - 1 + nf); return px; }
     };
     const px = new Proxy(r, { get: (o, k) => o[k] ?? (() => px) });
     return px;
@@ -33,10 +37,10 @@ function crearHoja(nombre) {
   const hoja = {
     getName: () => nombre,
     getRange: rango,
-    getLastRow: () => { let n = datos.length; while (n > 0 && datos[n - 1].every((v) => v === '')) n--; return n; },
+    getLastRow: () => { let n = datos.length; while (n > 0 && datos[n - 1].every((v) => v === '')) n--; return Math.max(n, conFormato); },
     getLastColumn: () => ancho(),
     getDataRange: () => rango(1, 1, Math.max(hoja.getLastRow(), 1), Math.max(ancho(), 1)),
-    appendRow: (fila) => { const n = hoja.getLastRow(); datos.length = n; datos.push(fila.map(limpiar)); asegurar(datos.length, ancho()); },
+    appendRow: (fila) => { const n = hoja.getLastRow(); asegurar(n, 1); datos.length = n; datos.push(fila.map(limpiar)); asegurar(datos.length, ancho()); },
     _datos: datos
   };
   const hpx = new Proxy(hoja, { get: (o, k) => o[k] ?? (() => hpx) });

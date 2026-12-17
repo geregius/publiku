@@ -41,6 +41,12 @@ Además Rafael quiere ver y editar las ideas en una hoja.
   sube cuando hay señal (al abrir, al volver a la app, al recuperar
   conexión o tocando la insignia de sincronización). Sirve para anotar sin
   señal manejando Uber.
+- **Nunca usar `getLastRow()` ni `appendRow()` para saber dónde escribir**: en
+  Sheets real cuentan las filas que solo tienen formato o listas desplegables
+  (las columnas tienen validación hasta la fila 1000). Se usa `escribirFila_`
+  (primera fila con la columna A vacía) y `leerFilas_(…).length` para saber si
+  una pestaña está vacía. Pasó el 2026-12-17: no se cargaron los ejemplos.
+  La hoja simulada ya imita ese comportamiento.
 - **Ids** los crea la app (`I-aammdd-xxxxx`), así una idea anotada sin señal
   ya tiene id.
 - **Fechas** como texto `aaaa-mm-dd hh:mm` en hora de Colombia; las
