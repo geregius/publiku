@@ -6,7 +6,7 @@ import { vistaDetalle } from './detalle.js';
 import { vistaCalendario } from './calendario.js';
 import { vistaMetricas } from './metricas.js';
 
-const VERSION = '2026-12-17b';
+const VERSION = '2026-12-17c';
 const $vista = document.getElementById('vista');
 const $titulo = document.getElementById('titulo');
 const $sync = document.getElementById('sync');

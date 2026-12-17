@@ -1,3 +1,9 @@
+/* Inter (OFL 1.1), guardada en la app para que funcione sin señal. */
+@font-face { font-family: Inter; font-style: normal; font-weight: 400; font-display: swap; src: url('fuentes/inter-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 500; font-display: swap; src: url('fuentes/inter-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 700; font-display: swap; src: url('fuentes/inter-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 800; font-display: swap; src: url('fuentes/inter-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: Inter; font-style: normal; font-weight: 900; font-display: swap; src: url('fuentes/inter-latin-900-normal.woff2') format('woff2'); }
 :root {
   /* Marca Publiku: marca/BRAND_BOOK.md */
   --violeta: #5B3FD9; --tinta: #1B1530; --lima: #C6F25A;

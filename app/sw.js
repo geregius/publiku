@@ -1,12 +1,14 @@
 // Service worker: la app abre sin señal. Primero intenta la red (para
 // tener siempre la última versión) y si no responde en 3 s usa la copia.
 // Nunca guarda las llamadas a la hoja (son POST a otro dominio).
-const CACHE = 'contenido-20261217b';
+const CACHE = 'contenido-20261217c';
 const ARCHIVOS = [
-  './', './index.html', './styles.css?v=20261217b', './manifest.webmanifest',
-  './js/main.js?v=20261217b', './js/util.js', './js/almacen.js', './js/api.js', './js/estado.js',
+  './', './index.html', './styles.css?v=20261217c', './manifest.webmanifest',
+  './js/main.js?v=20261217c', './js/util.js', './js/almacen.js', './js/api.js', './js/estado.js',
   './js/inicio.js', './js/detalle.js', './js/publicar.js', './js/calendario.js', './js/metricas.js',
-  './icons/icon.svg', './icons/icon-192.png', './icons/apple-touch-icon.png'
+  './icons/icon.svg', './icons/icon-192.png', './icons/apple-touch-icon.png',
+  './fuentes/inter-latin-400-normal.woff2', './fuentes/inter-latin-500-normal.woff2', './fuentes/inter-latin-700-normal.woff2',
+  './fuentes/inter-latin-800-normal.woff2', './fuentes/inter-latin-900-normal.woff2'
 ];
 
 self.addEventListener('install', (e) => {
@@ -31,7 +33,8 @@ self.addEventListener('fetch', (e) => {
     const espera = new Promise((ok) => setTimeout(ok, 3000));
     try {
       const r = await Promise.race([red, espera]);
-      if (r) return r;
+      // Una página de error (404, 5xx) no reemplaza a la copia buena.
+      if (r && (r.ok || req.mode !== 'navigate')) return r;
     } catch { /* sin red */ }
     const copia = await cache.match(req, { ignoreSearch: req.mode === 'navigate' }) ||
       (req.mode === 'navigate' ? await cache.match('./index.html') : null);
