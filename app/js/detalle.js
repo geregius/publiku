@@ -1,12 +1,21 @@
 // Detalle de una idea: todo editable, estado con un toque, copiar copys.
-import { ESTADOS, FORMATOS, REDES, marcas, ideaPorId, encolar } from './estado.js';
+import { ESTADOS, FORMATOS, REDES, marcas, ideaPorId, encolar, sincronizar } from './estado.js';
 import { h, colorSeguro, copiar, aviso, fechaCorta } from './util.js';
 import { abrirPublicar } from './publicar.js';
 
 export function vistaDetalle(id) {
   const idea = ideaPorId(id);
   if (!idea) {
-    return { el: h('div', { class: 'pagina' }, h('p', {}, 'No encontré esa idea.'), h('a', { class: 'btn', href: '#/' }, 'Volver a las ideas')) };
+    // Puede ser una idea recién creada desde el computador que aún no llega:
+    // se sincroniza y, en cuanto aparece, se muestra sola.
+    sincronizar();
+    return {
+      el: h('div', { class: 'pagina pila' },
+        h('p', {}, 'Buscando la idea en la hoja…'),
+        h('p', { class: 'nota' }, 'Si no aparece en unos segundos, toca la insignia de arriba para sincronizar.'),
+        h('a', { class: 'btn', href: '#/' }, 'Volver a las ideas')),
+      refrescar: () => { if (ideaPorId(id)) window.dispatchEvent(new HashChangeEvent('hashchange')); }
+    };
   }
 
   // Tras cada sincronización llegan objetos nuevos: siempre leer el actual.

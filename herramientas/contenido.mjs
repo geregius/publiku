@@ -27,6 +27,8 @@ import { execFileSync } from 'node:child_process';
 
 const CONFIG = process.env.CONTENIDO_CONFIG || 'D:\\Konektu\\Llaves\\contenido-app.json';
 const CARPETA_VIDEOS = 'Contenido app - Videos';
+const APP = 'https://publiku.konektu.co';
+const enlace = (id) => `${APP}/#/idea/${encodeURIComponent(id)}`;
 const ESTADOS = ['Idea', 'Guion', 'Grabado', 'Editado', 'Programado', 'Publicado', 'Descartado'];
 const REDES = { IG: 'ig', TT: 'tt', FB: 'fb' };
 const CAMPOS = ['marca', 'titulo', 'linea', 'gancho', 'guion', 'formato', 'redes', 'copy_ig', 'copy_tt', 'copy_fb',
@@ -211,6 +213,7 @@ const comandos = {
     const { datos } = await sync();
     const i = datos.ideas.find((x) => x.id === id) || salir('No existe ' + id);
     for (const [k, v] of Object.entries(i)) if (v !== '' && v != null) console.log(`${k}: ${v}`);
+    console.log(`enlace: ${enlace(id)}`);
   },
 
   async semana() {
@@ -244,7 +247,7 @@ const comandos = {
     const r = await sync(ops);
     for (const [n, op] of ops.entries()) {
       const res = r.resultados[n];
-      console.log(res.ok ? `✓ ${op.id}  ${op.campos.titulo}` : `✗ ${op.campos.titulo}: ${res.mensaje}`);
+      console.log(res.ok ? `✓ ${op.id}  ${op.campos.titulo}\n    ${enlace(op.id)}` : `✗ ${op.campos.titulo}: ${res.mensaje}`);
     }
     avisarChoques(r.datos, ops.map((o) => ({ id: o.id, ...o.campos })));
     if (r.fallos.length) process.exitCode = 1;
@@ -258,7 +261,7 @@ const comandos = {
     if (campos.planeada) campos.planeada = normalizarFecha(campos.planeada);
     const r = await sync([{ op: 'guardarIdea', id, campos }]);
     if (r.fallos.length) salir('✗ ' + r.fallos[0].mensaje);
-    console.log(`✓ ${id} actualizada (${Object.keys(campos).join(', ')})`);
+    console.log(`✓ ${id} actualizada (${Object.keys(campos).join(', ')})\n    ${enlace(id)}`);
     const idea = r.datos.ideas.find((i) => i.id === id);
     avisarChoques(r.datos, [idea]);
   },
@@ -273,7 +276,7 @@ const comandos = {
     if (ESTADOS.indexOf(idea.estado) < ESTADOS.indexOf('Programado')) campos.estado = 'Programado';
     const r = await sync([{ op: 'guardarIdea', id, campos }]);
     if (r.fallos.length) salir('✗ ' + r.fallos[0].mensaje);
-    console.log(`✓ ${id} programada para ${planeada}`);
+    console.log(`✓ ${id} programada para ${planeada}\n    ${enlace(id)}`);
     avisarChoques(r.datos, [{ ...idea, planeada }]);
   },
 

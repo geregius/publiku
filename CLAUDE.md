@@ -17,6 +17,12 @@ archivo de configuración del PC sigue en `D:\Konektu\Llaves\contenido-app.json`
 la carpeta de Drive sigue llamándose «Contenido app - Videos» y la skill sigue
 siendo `/contenido` (nombres internos, no se cambiaron para no romper nada).
 
+**Enlaces directos (2026-12-17):** `contenido.mjs` imprime `https://publiku.konektu.co/#/idea/<id>`
+en `nueva`, `ver`, `editar` y `programar`; la skill `/contenido` (ahora también
+`/publiku`) confirma con `ver` que cada idea quedó en la hoja y reporta los
+enlaces. Si la app abre el enlace de una idea que aún no tiene, sincroniza y la
+muestra sola en cuanto llega (`detalle.js`).
+
 **Metricool (2026-12-17, otro chat):** existe la skill global `/metricool` que
 sube las piezas aprobadas a Metricool con `autoPublish` (Monety360: TikTok,
 Instagram y página de Facebook) y pide no usar `contenido.mjs video` para eso.
