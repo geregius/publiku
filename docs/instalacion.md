@@ -51,3 +51,17 @@
   lápiz → Versión: Nueva versión → Implementar**. Así la URL `/exec` no cambia.
 - **«Demasiados intentos»**: tras 20 intentos con token equivocado la API se
   bloquea 15 minutos. Espera y revisa el token en Ajustes.
+
+## 5. Conectar el computador (para que los proyectos anoten ideas y entreguen videos)
+
+1. Instala **Google Drive para escritorio** (https://www.google.com/drive/download/)
+   e inicia sesión con tu cuenta. Aparece una unidad (por ejemplo `G:`) con «Mi unidad».
+2. Pega el `Codigo.gs` nuevo en el editor, guarda y ejecuta **`configurar`**
+   (ya no recarga los ejemplos). Acepta el permiso nuevo de Drive. Crea la
+   carpeta «Contenido app - Videos» y la tarea diaria.
+3. **Implementar → Gestionar implementaciones → lápiz → Versión: Nueva
+   versión → Implementar** (la URL `/exec` no cambia).
+4. En PowerShell:
+   `node D:\Konektu\contenido-app\herramientas\contenido.mjs conectar`
+   y pega la URL `/exec` y el token cuando los pida. Guarda todo en
+   `D:\Konektu\Llaves\contenido-app.json`.

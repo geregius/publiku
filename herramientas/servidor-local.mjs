@@ -62,6 +62,23 @@ function formatear(d, _zona, fmt) {
   return fmt.replace('yyyy', p.year).replace('MM', p.month).replace('dd', p.day).replace('HH', p.hour).replace('mm', p.minute);
 }
 
+// Drive simulado: una carpeta local hace de «Contenido app - Videos».
+const carpetaLocal = process.env.CARPETA_DRIVE || path.join(raiz, 'herramientas', '.drive-local');
+fs.mkdirSync(carpetaLocal, { recursive: true });
+const iterador = (lista) => { let i = 0; return { hasNext: () => i < lista.length, next: () => lista[i++] }; };
+const carpetaDrive = {
+  getId: () => 'carpeta-local', getName: () => 'Contenido app - Videos', isTrashed: () => false,
+  getFiles: () => iterador(fs.readdirSync(carpetaLocal, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => ({
+    getName: () => d.name,
+    getUrl: () => 'https://drive.google.com/file/d/local-' + encodeURIComponent(d.name) + '/view',
+    setTrashed: () => {
+      fs.mkdirSync(path.join(carpetaLocal, '.papelera'), { recursive: true });
+      fs.renameSync(path.join(carpetaLocal, d.name), path.join(carpetaLocal, '.papelera', d.name));
+    }
+  })))
+};
+const disparadores = [];
+
 const contexto = vm.createContext({
   console,
   SpreadsheetApp: { getActiveSpreadsheet: () => ss, newDataValidation: () => nada, getUi: () => nada },
@@ -75,7 +92,15 @@ const contexto = vm.createContext({
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
   ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ setMimeType: () => ({ getContent: () => s }) }) },
   Utilities: { getUuid: () => crypto.randomUUID(), formatDate: formatear },
-  Session: { getScriptTimeZone: () => ZONA }
+  Session: { getScriptTimeZone: () => ZONA },
+  DriveApp: {
+    getFolderById: () => carpetaDrive,
+    getRootFolder: () => ({ getFoldersByName: () => iterador([carpetaDrive]), createFolder: () => carpetaDrive })
+  },
+  ScriptApp: {
+    getProjectTriggers: () => disparadores,
+    newTrigger: (fn) => { const t = { getHandlerFunction: () => fn }; const b = new Proxy({}, { get: (_, k) => (k === 'create' ? () => disparadores.push(t) : () => b) }); return b; }
+  }
 });
 vm.runInContext(fs.readFileSync(path.join(raiz, 'apps-script', 'Codigo.gs'), 'utf8'), contexto, { filename: 'Codigo.gs' });
 contexto.configurar();
@@ -97,6 +122,11 @@ http.createServer((req, res) => {
       const salida = contexto.doPost({ postData: { contents: cuerpo } }).getContent();
       setTimeout(() => { res.setHeader('Content-Type', 'application/json'); res.end(salida); }, Number(process.env.RETARDO || 600));
     });
+    return;
+  }
+  if (url.pathname === '/__tarea-diaria') { // simula el activador diario
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify(contexto.tareaDiaria()));
     return;
   }
   if (url.pathname === '/__hoja') { // para revisar la hoja simulada

@@ -43,6 +43,10 @@ var MAX_OPS = 200;
 var MAX_FALLOS = 20;          // intentos con token malo antes de bloquear
 var VENTANA_FALLOS = 15 * 60; // segundos
 
+var CARPETA_VIDEOS = 'Contenido app - Videos'; // en la raíz de Mi unidad
+var DIAS_ANTES_DE_BORRAR = 2;                    // tras quedar Publicado
+var HORA_TAREA_DIARIA = 3;                       // 3 a. m. de Colombia
+
 var MARCAS_INICIALES = [
   ['personal', 'Rafael Balaguera', '#5A6070', '', '', '', true],
   ['konektu', 'KONEKTU', '#1D9E75', '@konektu.co', '@konektu.co', '', true],
@@ -57,6 +61,8 @@ function onOpen() {
     .addItem('Configurar hoja', 'configurar')
     .addItem('Ver token de la app', 'verToken')
     .addItem('Cambiar token (desconecta el celular)', 'cambiarToken')
+    .addSeparator()
+    .addItem('Enlazar videos y limpiar Drive ahora', 'tareaDiaria')
     .addToUi();
 }
 
@@ -89,13 +95,20 @@ function configurar() {
   validarLista_(ideas, 'estado', ESTADOS);
   validarLista_(metricas, 'red', REDES);
 
-  if (leerFilas_(ideas).length === 0) {
-    cargarEjemplos_(ideas);
-    console.log('Ideas de ejemplo cargadas: 4');
-  }
-
   var props = PropertiesService.getScriptProperties();
+  // Los ejemplos se cargan una sola vez en la vida de la hoja.
+  if (!props.getProperty('EJEMPLOS_CARGADOS')) {
+    if (leerFilas_(ideas).length === 0) {
+      cargarEjemplos_(ideas);
+      console.log('Ideas de ejemplo cargadas: 4');
+    }
+    props.setProperty('EJEMPLOS_CARGADOS', 'si');
+  }
   if (!props.getProperty('TOKEN_API')) props.setProperty('TOKEN_API', nuevoToken_());
+
+  var carpeta = carpetaVideos_();
+  console.log('Carpeta de videos en Drive: «' + carpeta.getName() + '»');
+  instalarTareaDiaria_();
 
   console.log('Hoja lista. Token de la app: ' + props.getProperty('TOKEN_API'));
   return 'ok';
@@ -118,6 +131,106 @@ function cambiarToken() {
   var token = nuevoToken_();
   PropertiesService.getScriptProperties().setProperty('TOKEN_API', token);
   ui.alert('Token nuevo', token, ui.ButtonSet.OK);
+}
+
+// ─────────────────────────── Videos en Drive ────────────────────────────────
+// Los proyectos dejan el video editado en la carpeta CARPETA_VIDEOS (Drive
+// para escritorio la sube) con el nombre "<id de la idea>__<texto>.mp4".
+// enlazarVideos_ pone el enlace en la idea; limpiarVideos_ manda a la
+// papelera los de ideas Publicadas hace DIAS_ANTES_DE_BORRAR días o más.
+// Solo se tocan archivos de esa carpeta.
+
+function carpetaVideos_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('CARPETA_VIDEOS_ID');
+  if (id) {
+    try {
+      var guardada = DriveApp.getFolderById(id);
+      if (!guardada.isTrashed()) return guardada;
+    } catch (e) { /* la borraron: se crea otra */ }
+  }
+  var existentes = DriveApp.getRootFolder().getFoldersByName(CARPETA_VIDEOS);
+  var carpeta = existentes.hasNext() ? existentes.next() : DriveApp.getRootFolder().createFolder(CARPETA_VIDEOS);
+  props.setProperty('CARPETA_VIDEOS_ID', carpeta.getId());
+  return carpeta;
+}
+
+function instalarTareaDiaria_() {
+  var ya = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'tareaDiaria'; });
+  if (!ya) {
+    ScriptApp.newTrigger('tareaDiaria').timeBased().everyDays(1).atHour(HORA_TAREA_DIARIA).create();
+    console.log('Tarea diaria instalada (enlazar videos y limpiar Drive).');
+  }
+}
+
+/** Corre sola cada día; también desde el menú Contenido. */
+function tareaDiaria() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_IDEAS);
+    var enlazados = enlazarVideos_(hoja, null);
+    var borrados = limpiarVideos_(hoja);
+    console.log('Videos enlazados: ' + enlazados.length + ' · enviados a la papelera: ' + borrados.length);
+    return { enlazados: enlazados, borrados: borrados };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function idDeArchivo_(nombre) {
+  var m = /^(I-[A-Za-z0-9-]{4,40})__/.exec(String(nombre));
+  return m ? m[1] : null;
+}
+
+/** Enlaza los videos de la carpeta con su idea. soloId limita a una idea. */
+function enlazarVideos_(hoja, soloId) {
+  var cab = encabezados_(hoja);
+  var archivos = carpetaVideos_().getFiles();
+  var enlazados = [];
+  while (archivos.hasNext()) {
+    var f = archivos.next();
+    var id = idDeArchivo_(f.getName());
+    if (!id || (soloId && id !== soloId)) continue;
+    var fila = buscarFila_(hoja, cab, 'id', id);
+    if (fila < 0) continue;
+    var idea = filaComoObjeto_(hoja, cab, fila);
+    var url = f.getUrl();
+    if (idea.video_drive === url) continue;
+    var cambios = { video_drive: url, actualizada: fecha_(new Date()) };
+    var orden = ESTADOS.indexOf(String(idea.estado));
+    if (orden >= 0 && orden < ESTADOS.indexOf('Editado')) cambios.estado = 'Editado';
+    escribirCampos_(hoja, cab, fila, cambios);
+    enlazados.push(id);
+  }
+  return enlazados;
+}
+
+function limpiarVideos_(hoja) {
+  var cab = encabezados_(hoja);
+  var limite = new Date(Date.now() - DIAS_ANTES_DE_BORRAR * 86400000);
+  var archivos = carpetaVideos_().getFiles();
+  var borrados = [];
+  while (archivos.hasNext()) {
+    var f = archivos.next();
+    var id = idDeArchivo_(f.getName());
+    if (!id) continue;
+    var fila = buscarFila_(hoja, cab, 'id', id);
+    if (fila < 0) continue;
+    var idea = filaComoObjeto_(hoja, cab, fila);
+    if (idea.estado !== 'Publicado') continue;
+    var ultima = ['pub_ig', 'pub_tt', 'pub_fb'].map(function (k) { return String(idea[k] || ''); }).sort().pop();
+    var cuando = ultima ? new Date(ultima.replace(' ', 'T') + (ultima.length === 10 ? 'T00:00' : '') + ':00-05:00') : null;
+    if (!cuando || isNaN(cuando) || cuando > limite) continue;
+    f.setTrashed(true);
+    escribirCampos_(hoja, cab, fila, {
+      video_drive: '',
+      notas: [String(idea.notas || '').trim(), 'Video borrado de Drive el ' + fecha_(new Date()).slice(0, 10) + '.'].filter(String).join('\n'),
+      actualizada: fecha_(new Date())
+    });
+    borrados.push(id);
+  }
+  return borrados;
 }
 
 function prepararHoja_(ss, nombre) {
@@ -247,6 +360,10 @@ function aplicarOp_(ctx, op) {
   if (op.op === 'guardarIdea') return guardarIdea_(ctx, op);
   if (op.op === 'marcarPublicada') return marcarPublicada_(ctx, op);
   if (op.op === 'guardarMetrica') return guardarMetrica_(ctx, op);
+  if (op.op === 'enlazarVideos') {
+    var soloId = op.id ? String(op.id) : null;
+    return { ok: true, enlazados: enlazarVideos_(ctx.ideas, soloId) };
+  }
   throw falla_('Operación desconocida');
 }
 

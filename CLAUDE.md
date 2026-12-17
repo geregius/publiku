@@ -81,12 +81,49 @@ docs/pruebas.md              lista de pruebas en Android y iPhone
 docs/revision-seguridad.md   reporte de la revisión de seguridad
 ```
 
+## Conexión con los demás proyectos (2026-12-17)
+
+Pedido de Rafael: que todos sus proyectos anoten y programen ideas y
+entreguen los videos editados a la app y a Drive, y que los videos se borren
+de Drive después de publicados. Decisión: **una herramienta común + una regla
+en el `CLAUDE.md` global**, no prompts por chat ni copias por proyecto.
+
+- **`herramientas/contenido.mjs`**: CLI que usa la misma API (`sync`) que el
+  celular. Comandos `conectar`, `marcas`, `ideas`, `ver`, `semana`, `nueva`,
+  `editar`, `programar`, `video`, `enlazar`. Configuración (URL, token,
+  carpeta) en `D:\Konektu\Llaves\contenido-app.json`, fuera de todo repo
+  (`CONTENIDO_CONFIG` la cambia para pruebas). `nueva` usa las redes de la
+  marca (las que tienen usuario en Marcas), agrega «Origen: <proyecto>» en
+  notas y pasa a Programado si trae fecha. Avisa si la marca ya tiene otra
+  pieza ese día.
+- **Videos**: `video <id> <archivo>` copia a `<Mi unidad>\Contenido app - Videos\<id>__<texto>.mp4`
+  (Google Drive para escritorio lo sube) y pregunta cada 20 s (máx. 8 min)
+  con la operación `enlazarVideos` hasta que Drive lo tenga; entonces
+  `video_drive` = enlace y la idea pasa a Editado si estaba antes.
+- **Limpieza**: activador diario `tareaDiaria` (3 a. m., lo instala
+  `configurar`; gratis) → `enlazarVideos_` + `limpiarVideos_`: manda a la
+  papelera los archivos **de esa carpeta** cuya idea está Publicado hace
+  `DIAS_ANTES_DE_BORRAR` = 2 días o más, vacía `video_drive` y lo anota en
+  notas. La papelera de Drive los borra del todo a los 30 días. También desde
+  el menú «Contenido → Enlazar videos y limpiar Drive ahora».
+- **Permisos**: el script ahora usa DriveApp y ScriptApp, así que pide acceso
+  a Drive (más amplio que solo la hoja). Solo toca la carpeta de videos.
+- **Ejemplos**: se cargan una sola vez (propiedad `EJEMPLOS_CARGADOS`);
+  `configurar` ya se puede volver a correr sin recargarlos.
+- **Regla global**: sección «App Contenido» en `~/.claude/CLAUDE.md` (marcas
+  por proyecto: los proyectos sin marca propia van como `konektu`). Las skills
+  `monety-contenido`, `konektu-video` y `que-subo-hoy` tienen el paso de anotar
+  la idea y entregar el video.
+
 ## Probar en local
 
 `node herramientas/servidor-local.mjs` → http://localhost:5080 (el 5060 lo
 bloquean los navegadores). En la app: dirección `http://localhost:5080/api`
 y el token que imprime la consola (o fijarlo con la variable `TOKEN`).
-`/__hoja` muestra la hoja simulada. Desde Claude Code: launch `contenido-app`.
+`/__hoja` muestra la hoja simulada y `/__tarea-diaria` corre la tarea diaria.
+El Drive simulado es una carpeta local (`CARPETA_DRIVE`, por defecto
+`herramientas/.drive-local`, ignorada por git). Para probar la herramienta:
+`CONTENIDO_CONFIG=<tmp>/cfg.json CONTENIDO_TOKEN=<token> node herramientas/contenido.mjs conectar --url http://localhost:5080/api --carpeta <carpeta>`. Desde Claude Code: launch `contenido-app`.
 
 ## Al cambiar código
 
