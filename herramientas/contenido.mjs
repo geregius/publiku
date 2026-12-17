@@ -150,7 +150,12 @@ const comandos = {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
     const url = (opcion('url') || await rl.question('URL de la Web App (termina en /exec): ')).trim();
     if (!direccionValida(url)) { rl.close(); salir('Esa no es la URL de la Web App.'); }
-    const token = (process.env.CONTENIDO_TOKEN || await rl.question('Token (menú Contenido → Ver token): ')).trim();
+    let token = (process.env.CONTENIDO_TOKEN || '').trim();
+    for (let intento = 0; !token && intento < 3; intento++) {
+      token = (await rl.question('Token (menú Contenido → Ver token): ')).trim();
+      if (!token) console.log('No llegó ningún token (quizás un Enter de más al pegar la URL). Pégalo otra vez.');
+    }
+    if (token.length < 16) { rl.close(); salir('Ese token es muy corto. Cópialo completo desde la hoja.'); }
     let carpeta = opcion('carpeta') || buscarCarpetaDrive();
     if (!carpeta) {
       carpeta = (await rl.question('No encontré Google Drive para escritorio. Ruta de la carpeta «Contenido app - Videos» (Enter para dejarlo para después): ')).trim() || null;
