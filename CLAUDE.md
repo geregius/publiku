@@ -31,7 +31,7 @@ pago, nada de Firebase Storage, nada de scraping ni de automatizar las apps
 de las redes. Los videos nunca se suben a un servidor: se quedan en el
 celular (o en Drive como enlace de referencia).
 
-Creada el 2026-12-16. Repo `geregius/contenido-app` (**público**, porque
+Creada el 2026-12-16. Repo `geregius/publiku` (antes `geregius/contenido-app`; **público**, porque
 GitHub Pages gratis lo exige; el código no guarda ningún secreto).
 
 ## Stack (decidido con Rafael el 2026-12-16)
@@ -41,8 +41,8 @@ GitHub Pages gratis lo exige; el código no guarda ningún secreto).
 | Datos | Hoja de Google Sheets en el Drive de Rafael (pestañas Marcas, Ideas, Metricas) |
 | API | Google Apps Script ligado a la hoja, publicado como Web App: **Ejecutar como: yo · Acceso: cualquier usuario**. Archivo `apps-script/Codigo.gs` |
 | App | PWA en HTML, CSS y JavaScript con módulos, **sin framework ni compilación**, en `app/` |
-| Hosting | GitHub Pages con Actions (`.github/workflows/pages.yml` publica `app/`). Dirección: https://geregius.github.io/contenido-app/ |
-| Subdominio | Ninguno por ahora. Si se quiere `contenido.konektu.co`, preguntarle a Rafael (regla global de dominio) |
+| Hosting | GitHub Pages con Actions (`.github/workflows/pages.yml` publica `app/`). Dirección: **https://publiku.konektu.co** (desde 2026-12-17; dominio personalizado de Pages, HTTPS obligatorio). La vieja `geregius.github.io/contenido-app` ya no existe |
+| Subdominio | `publiku.konektu.co`, CNAME `publiku` → `geregius.github.io` en Spaceship (creado por Claude desde el Chrome de Rafael, con su autorización, 2026-12-17) |
 
 Por qué no Firebase: la fase 2 (métricas diarias y publicación automática)
 necesita tareas programadas; en Apps Script son gratis y en Firebase

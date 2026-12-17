@@ -34,7 +34,7 @@
 
 ## 4. Conectar el celular
 
-1. Abre https://geregius.github.io/contenido-app/ en **Chrome (Android)** o
+1. Abre https://publiku.konektu.co/ en **Chrome (Android)** o
    **Safari (iPhone)**.
 2. Pega la URL `/exec` y el token → **Conectar**.
 3. Instálala:
