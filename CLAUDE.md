@@ -205,6 +205,19 @@ Pedido de Rafael para más adelante:
   Facebook** (solo TikTok). Para publicar en una página se elige **Meta Business
   Suite** en el menú de compartir. Propuesto y aún no pedido: que el plan B
   de Facebook abra Business Suite para las marcas con página.
+- 2026-12-17: **conexión con los proyectos en marcha en el Google real.**
+  Script nuevo pegado y `configurar` ejecutado (permiso de Drive aceptado,
+  carpeta «Contenido app - Videos» y tarea diaria creadas), dos versiones
+  nuevas de la Web App (misma URL). Google Drive para escritorio instalado en
+  `G:\Mi unidad`. Computador conectado con `contenido.mjs conectar` (lee URL y
+  token del portapapeles porque la consola de Rafael no deja pegar). Prueba
+  real: desde el proyecto Konektu se anotó `I-261216-g7dbk` «Regalo de Navidad:
+  tu página web en 3 días» (IG y TT, 2026-12-17 19:00) y se entregó su video;
+  se subió y quedó enlazado.
+- **Token**: Rafael lo mostró en una captura del registro de ejecución y
+  decidió **no cambiarlo**; pidió que nunca se le muestre ni se le dé a nadie,
+  ni a él. Claude borró la captura. Nunca leer la ventana de PowerShell donde
+  él lo escribe ni imprimir `contenido-app.json`.
 - **Pendiente**: pruebas 3 y 6 a 14 de `docs/pruebas.md` en el iPhone
   (sobre todo compartir un video real, que solo se puede probar en el celular)
   y en Android si lo usa.
