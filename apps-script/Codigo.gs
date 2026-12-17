@@ -1,7 +1,7 @@
 /** @OnlyCurrentDoc */
 
 /**
- * Contenido · API de la hoja (Google Apps Script, Web App).
+ * Publiku · API de la hoja (Google Apps Script, Web App). Publiku by KONEKTU.
  *
  * Despliegue: Implementar → Nueva implementación → Aplicación web,
  *   Ejecutar como: Yo · Quién tiene acceso: Cualquier usuario.
@@ -57,7 +57,7 @@ var MARCAS_INICIALES = [
 // ─────────────────────────── Menú y configuración ───────────────────────────
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Contenido')
+  SpreadsheetApp.getUi().createMenu('Publiku')
     .addItem('Configurar hoja', 'configurar')
     .addItem('Ver token de la app', 'verToken')
     .addItem('Cambiar token (desconecta el celular)', 'cambiarToken')
@@ -118,7 +118,7 @@ function verToken() {
   var token = PropertiesService.getScriptProperties().getProperty('TOKEN_API');
   SpreadsheetApp.getUi().alert('Token de la app',
     token ? token + '\n\nNo lo compartas. Cópialo en la app la primera vez.' :
-      'Aún no hay token. Usa Contenido → Configurar hoja.',
+      'Aún no hay token. Usa Publiku → Configurar hoja.',
     SpreadsheetApp.getUi().ButtonSet.OK);
 }
 
@@ -163,7 +163,7 @@ function instalarTareaDiaria_() {
   }
 }
 
-/** Corre sola cada día; también desde el menú Contenido. */
+/** Corre sola cada día; también desde el menú Publiku. */
 function tareaDiaria() {
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -338,7 +338,7 @@ function doPost(e) {
       metricas: ss.getSheetByName(HOJA_METRICAS)
     };
     if (!ctx.marcas || !ctx.ideas || !ctx.metricas) {
-      return json_({ ok: false, error: 500, mensaje: 'Falta configurar la hoja (Contenido → Configurar hoja).' });
+      return json_({ ok: false, error: 500, mensaje: 'Falta configurar la hoja (Publiku → Configurar hoja).' });
     }
     var resultados = ops.map(function (op) {
       try {

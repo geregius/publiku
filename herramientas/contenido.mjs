@@ -3,7 +3,7 @@
 // anote ideas, las programe y entregue videos a la app Contenido.
 // Usa la misma API que el celular, así que valida todo igual.
 //
-//   node D:\Konektu\contenido-app\herramientas\contenido.mjs <comando> …
+//   node "D:\Konektu\Proyecto Publiku\herramientas\contenido.mjs" <comando> …
 //
 // Comandos:
 //   conectar                         pide URL /exec y token (una vez) y detecta la carpeta de Drive
@@ -168,7 +168,7 @@ const comandos = {
     if (!url || !direccionValida(url)) { rl.close(); salir('No recibí la URL de la Web App.'); }
     let token = (process.env.CONTENIDO_TOKEN || '').trim();
     for (let i = 0; !token && i < 3; i++) {
-      const v = (await pedir('Ahora copia el token (menú Contenido → Ver token) y presiona Enter aquí: ')).split(/\s+/)[0];
+      const v = (await pedir('Ahora copia el token (menú Publiku → Ver token) y presiona Enter aquí: ')).split(/\s+/)[0];
       if (v && v !== url && /^[A-Za-z0-9_-]{16,}$/.test(v)) token = v;
       else console.log('Lo copiado no parece el token. Cópialo otra vez (solo el token) y presiona Enter.');
     }

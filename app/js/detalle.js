@@ -125,7 +125,7 @@ export function vistaDetalle(id) {
     cabecera,
     chipsEstado,
     h('button', {
-      type: 'button', class: 'btn grande primario',
+      type: 'button', class: 'btn grande lima',
       onclick: () => {
         try {
           abrirPublicar(I(), () => { pintarPublicaciones(); pintarEstados(); });

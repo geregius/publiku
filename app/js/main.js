@@ -6,7 +6,7 @@ import { vistaDetalle } from './detalle.js';
 import { vistaCalendario } from './calendario.js';
 import { vistaMetricas } from './metricas.js';
 
-const VERSION = '2026-12-17a';
+const VERSION = '2026-12-17b';
 const $vista = document.getElementById('vista');
 const $titulo = document.getElementById('titulo');
 const $sync = document.getElementById('sync');
@@ -101,7 +101,7 @@ function vistaConexion() {
       }
     }
   },
-  h('p', {}, 'Solo la primera vez. Encuentras los dos datos en la hoja: menú Contenido → Ver token, y la dirección al implementar la Web App.'),
+  h('p', {}, 'Solo la primera vez. Encuentras los dos datos en la hoja: menú Publiku (antes «Contenido») → Ver token, y la dirección al implementar la Web App.'),
   h('label', {}, 'Dirección de la Web App', url),
   h('label', {}, 'Token', token),
   error, boton,
@@ -138,7 +138,7 @@ function vistaAjustes() {
           pintar();
         }
       }, 'Olvidar token y datos')),
-    h('p', { class: 'nota' }, `Versión ${VERSION}`));
+    h('p', { class: 'nota' }, `Publiku by KONEKTU · versión ${VERSION}`));
   return { el };
 }
 

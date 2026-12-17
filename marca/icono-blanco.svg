@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Publiku">
+  <rect width="512" height="512" rx="116" fill="#FFFFFF"/>
+  <rect x="136" y="104" width="76" height="304" rx="38" fill="#5B3FD9"/>
+  <circle cx="262" cy="204" r="104" fill="#5B3FD9"/>
+  <path d="M238 160 L238 248 L312 204 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round"/>
+  <circle cx="372" cy="380" r="34" fill="#7FB51C"/>
+</svg>

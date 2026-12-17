@@ -62,6 +62,6 @@
 3. **Implementar → Gestionar implementaciones → lápiz → Versión: Nueva
    versión → Implementar** (la URL `/exec` no cambia).
 4. En PowerShell:
-   `node D:\Konektu\contenido-app\herramientas\contenido.mjs conectar`
+   `node "D:\Konektu\Proyecto Publiku\herramientas\contenido.mjs" conectar`
    y pega la URL `/exec` y el token cuando los pida. Guarda todo en
    `D:\Konektu\Llaves\contenido-app.json`.

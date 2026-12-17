@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Publiku · Manual de marca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --violeta: #5B3FD9; --violeta-oscuro: #3E27A8; --violeta-claro: #EEEAFD;
+    --tinta: #1B1530; --lima: #C6F25A; --lima-profundo: #7FB51C; --nube: #F7F5FF; --gris: #6B6680;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 16px/1.6 Inter, system-ui, sans-serif; color: var(--tinta); background: #fff; }
+  .hoja { width: 1200px; margin: 0 auto; padding: 56px 64px 72px; }
+  h1 { font-weight: 900; font-size: 44px; letter-spacing: -1px; margin: 0; }
+  h2 { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var(--gris); margin: 56px 0 16px; }
+  p { margin: 0; }
+  .sub { color: var(--gris); margin-top: 6px; }
+  .fila { display: grid; gap: 16px; }
+  .tres { grid-template-columns: repeat(3, 1fr); }
+  .seis { grid-template-columns: repeat(6, 1fr); }
+  .dos { grid-template-columns: 1fr 1fr; }
+  .caja { border-radius: 20px; padding: 40px 24px; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 190px; border: 1px solid #E7E4F2; }
+  .logo { display: flex; align-items: center; gap: 18px; }
+  .logo img { width: 68px; height: 68px; }
+  .palabra { font-weight: 800; font-size: 52px; letter-spacing: -2px; line-height: 1; white-space: nowrap; }
+  .palabra i { font-style: normal; }
+  .punto { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--lima-profundo); margin-left: 4px; vertical-align: baseline; }
+  .oscuro .punto, .violeta .punto { background: var(--lima); }
+  .oscuro { background: var(--tinta); color: #fff; border: 0; }
+  .violeta { background: var(--violeta); color: #fff; border: 0; }
+  .firma { font-size: 15px; font-weight: 500; margin-top: 10px; color: var(--gris); }
+  .oscuro .firma, .violeta .firma { color: rgba(255,255,255,.75); }
+  .firma b { font-weight: 900; letter-spacing: .5px; }
+  .firma b::after { content: '.'; color: #1D9E75; }
+  .apilado { display: flex; flex-direction: column; align-items: flex-start; }
+  .color { border-radius: 16px; overflow: hidden; border: 1px solid #E7E4F2; }
+  .muestra { height: 110px; }
+  .color div:last-child { padding: 12px 14px; font-size: 13px; line-height: 1.45; }
+  .color b { display: block; font-size: 14px; }
+  .tipo p { margin-bottom: 8px; }
+  .t900 { font-weight: 900; font-size: 46px; letter-spacing: -1.5px; line-height: 1.1; }
+  .t700 { font-weight: 700; font-size: 28px; line-height: 1.2; }
+  .t400 { font-size: 17px; line-height: 1.65; max-width: 520px; }
+  .t300 { font-weight: 500; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--violeta); }
+  .tel { width: 300px; border-radius: 36px; background: var(--nube); border: 10px solid var(--tinta); padding: 18px 16px; margin: 0 auto; }
+  .tel .cab { background: var(--tinta); color: #fff; border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; }
+  .tel .cab span { color: var(--lima); font-weight: 500; font-size: 12px; }
+  .carta { background: #fff; border: 1px solid #E7E4F2; border-radius: 14px; padding: 12px; margin-top: 10px; font-size: 14px; display: flex; gap: 10px; }
+  .carta i { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; flex: none; }
+  .carta small { display: block; color: var(--gris); font-size: 12px; }
+  .boton { margin-top: 14px; background: var(--violeta); color: #fff; border-radius: 16px; padding: 16px; text-align: center; font-weight: 800; font-size: 18px; }
+  .boton2 { margin-top: 10px; background: var(--lima); color: var(--tinta); border-radius: 16px; padding: 14px; text-align: center; font-weight: 800; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  .voz { background: var(--nube); border-radius: 20px; padding: 28px 32px; }
+  .si b { color: #167D5C; } .no b { color: #A32D2D; }
+  .iconos { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .iconos img { display: block; }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <h1>Publiku</h1>
+  <p class="sub">Manual de marca · versión 1 · diciembre 2026 · «Publiku» es «¡publica!» en esperanto, como Konektu es «¡conéctate!».</p>
+
+  <h2>Logo</h2>
+  <div class="fila tres">
+    <div class="caja"><div class="apilado"><div class="logo"><img src="icono.svg" alt=""><span class="palabra">publiku<span class="punto"></span></span></div><p class="firma">by <b>KONEKTU</b></p></div></div>
+    <div class="caja oscuro"><div class="apilado"><div class="logo"><img src="icono.svg" alt=""><span class="palabra">publiku<span class="punto"></span></span></div><p class="firma">by <b>KONEKTU</b></p></div></div>
+    <div class="caja violeta"><div class="apilado"><div class="logo"><img src="icono-blanco.svg" alt=""><span class="palabra">publiku<span class="punto"></span></span></div><p class="firma">by <b>KONEKTU</b></p></div></div>
+  </div>
+
+  <h2>Ícono</h2>
+  <div class="fila dos">
+    <div class="caja" style="justify-content:flex-start">
+      <div class="iconos"><img src="icono.svg" width="128" alt=""><img src="icono.svg" width="80" alt=""><img src="icono.svg" width="48" alt=""><img src="icono.svg" width="28" alt=""><img src="icono-blanco.svg" width="80" alt="" style="border:1px solid #E7E4F2;border-radius:18px"></div>
+    </div>
+    <div class="caja" style="justify-content:flex-start;align-items:flex-start;flex-direction:column;gap:10px">
+      <p><b>La P que reproduce.</b> El asta y el círculo forman una P; dentro, el triángulo de «reproducir»: Publiku vive de videos y publicaciones.</p>
+      <p><b>El punto lima</b> es la pieza publicada: sale de la P hacia afuera. Es el mismo gesto del punto verde de KONEKTU.</p>
+    </div>
+  </div>
+
+  <h2>Colores</h2>
+  <div class="fila seis">
+    <div class="color"><div class="muestra" style="background:#5B3FD9"></div><div><b>Violeta</b>#5B3FD9 · color principal, botones, ícono</div></div>
+    <div class="color"><div class="muestra" style="background:#1B1530"></div><div><b>Tinta</b>#1B1530 · textos, barras, fondos oscuros</div></div>
+    <div class="color"><div class="muestra" style="background:#C6F25A"></div><div><b>Lima</b>#C6F25A · punto, acentos sobre oscuro, «publicado»</div></div>
+    <div class="color"><div class="muestra" style="background:#7FB51C"></div><div><b>Lima profundo</b>#7FB51C · el punto sobre fondos claros</div></div>
+    <div class="color"><div class="muestra" style="background:#EEEAFD"></div><div><b>Violeta claro</b>#EEEAFD · fondos de chips y selección</div></div>
+    <div class="color"><div class="muestra" style="background:#F7F5FF"></div><div><b>Nube</b>#F7F5FF · fondo de la app</div></div>
+  </div>
+
+  <h2>Tipografía · solo Inter</h2>
+  <div class="fila dos tipo">
+    <div>
+      <p class="t900">Anota la idea en segundos.</p>
+      <p class="t700">Publícala sin perder el hilo.</p>
+      <p class="t400">Cuerpo en Inter 400 con interlineado amplio. Frases cortas, en segunda persona y sin jerga: la app le habla a quien está grabando con el celular en la mano.</p>
+      <p class="t300">Ideas · Calendario · Publicar</p>
+    </div>
+    <div class="tel">
+      <div class="cab">Ideas <span>● Al día</span></div>
+      <div class="carta"><i style="background:#1D9E75"></i><div>Regalo de Navidad: tu página web en 3 días<small>Reel · IG TT · jue 17 · 7:00 p. m.</small></div></div>
+      <div class="carta"><i style="background:#1E3A8A"></i><div>¿Cuánto me gasté sin darme cuenta?<small>Reel · IG TT · jue 17 · 6:30 p. m.</small></div></div>
+      <div class="boton">+ Idea</div>
+      <div class="boton2">Publicar</div>
+    </div>
+  </div>
+
+  <h2>Voz</h2>
+  <div class="fila dos">
+    <div class="voz si"><p><b>Así sí</b></p><ul><li>«Anótala ya, la pules después.»</li><li>«Copiado. Pégalo en Instagram y publica.»</li><li>«¿La publicaste? Pega el enlace y listo.»</li><li>Cercana, rápida, con verbos de acción y en tuteo.</li></ul></div>
+    <div class="voz no"><p><b>Así no</b></p><ul><li>«¡Potencia tu marca personal al máximo!» (promesa vacía)</li><li>«Engagement», «growth», «hack» (inglés innecesario)</li><li>«Volvete viral en 24 horas» (resultado que no depende de la app)</li><li>Mayúsculas sostenidas, signos de admiración en cada frase.</li></ul></div>
+  </div>
+
+  <h2>Reglas</h2>
+  <div class="voz"><ul>
+    <li>El logo va sobre blanco, Nube, Tinta o Violeta. Nunca sobre fotos sin una franja sólida detrás.</li>
+    <li>Sin gradientes, sombras ni efectos: plano, como toda la familia KONEKTU.</li>
+    <li>El texto blanco va sobre Violeta o Tinta, nunca sobre Lima. Sobre Lima, el texto es Tinta.</li>
+    <li>La firma «by KONEKTU.» lleva el punto en el verde de KONEKTU (#1D9E75).</li>
+    <li>Cada marca que se maneja en la app conserva su propio color en los puntos de las tarjetas; el violeta es solo de Publiku.</li>
+  </ul></div>
+</div>
+</body>
+</html>

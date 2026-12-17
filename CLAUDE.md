@@ -1,4 +1,28 @@
-# Contenido — app personal de ideas y publicación
+# Publiku — ideas, calendario y publicación (antes «Contenido»)
+
+**Publiku by KONEKTU** («¡publica!» en esperanto). Nombre, carpeta y marca
+decididos con Rafael el 2026-12-17. Marca: `marca/BRAND_BOOK.md` y
+`marca/marca.html` (violeta `#5B3FD9`, tinta `#1B1530`, lima `#C6F25A`, Inter;
+ícono «la P que reproduce» con punto lima).
+
+**Rumbo (2026-12-17):** primero para uso de Rafael y después para vender;
+primero PWA y luego tiendas. Fases: (1) nombre, carpeta y marca ✔; (2) app real
+con la misma lógica: la app prepara todo y el último paso de publicar es manual;
+(3) cuando funcione perfecto, permisos de las redes (API de Meta y TikTok).
+
+**Carpeta:** `D:\Konektu\Proyecto Publiku` (antes `D:\Konektu\contenido-app`, que
+quedó como unión/junction a esta carpeta para no romper rutas viejas; se puede
+borrar con `cmd /c rmdir "D:\Konektu\contenido-app"` cuando nada la use). El
+archivo de configuración del PC sigue en `D:\Konektu\Llaves\contenido-app.json`,
+la carpeta de Drive sigue llamándose «Contenido app - Videos» y la skill sigue
+siendo `/contenido` (nombres internos, no se cambiaron para no romper nada).
+
+**Metricool (2026-12-17, otro chat):** existe la skill global `/metricool` que
+sube las piezas aprobadas a Metricool con `autoPublish` (Monety360: TikTok,
+Instagram y página de Facebook) y pide no usar `contenido.mjs video` para eso.
+Pendiente decidir con Rafael cómo se reparten Publiku y Metricool.
+
+## Historia: «Contenido» — app personal de ideas y publicación
 
 App personal de Rafael (uso propio, una sola persona) para anotar ideas de
 contenido, llevarlas por estados y publicarlas en Instagram, TikTok y
