@@ -17,6 +17,23 @@ archivo de configuración del PC sigue en `D:\Konektu\Llaves\contenido-app.json`
 la carpeta de Drive sigue llamándose «Contenido app - Videos» y la skill sigue
 siendo `/contenido` (nombres internos, no se cambiaron para no romper nada).
 
+**Rediseño para la calle (2026-12-17, aprobado por Rafael con maqueta):**
+menú **Ideas** (solo estado Idea, `inicio.js`) · **Producción** (títulos por
+sección —Para grabar, Para editar, Para programar, Programado, Publicado 14 días—
+con insignia que abre el selector de estado, `produccion.js` + `estados.js`) ·
+**Calendario** · **Más** (Métricas y Ajustes). La idea se abre **para leer**
+(`detalle.js`: gancho y guion grandes, botones Grabar y Publicar, plegables de
+textos, video y notas); el formulario va detrás de «Editar» y «Listo»/← guardan
+lo escrito aunque el campo no haya perdido el foco. **Modo grabar**
+(`grabar.js`): pantalla completa, gancho + guion por pasos (una línea del guion
+= un paso), tocar derecha/izquierda avanza/retrocede, A−/A+ (se recuerda),
+Wake Lock, «Ya lo grabé» → Grabado. **Estados de Metricool**: «Programado en
+Metricool» y «Publicado en Metricool» (hoja, API, app y herramienta:
+`programar … --metricool`, `estado <id> "<estado>"`); la limpieza de Drive cuenta
+los dos «Publicado» (si no hay fechas por red usa `planeada` o `actualizada`).
+**Requiere pegar el `Codigo.gs` nuevo, ejecutar `configurar` (lista de estados
+de la hoja) y publicar versión nueva de la Web App.**
+
 **Enlaces directos (2026-12-17):** `contenido.mjs` imprime `https://publiku.konektu.co/#/idea/<id>`
 en `nueva`, `ver`, `editar` y `programar`; la skill `/contenido` (ahora también
 `/publiku`) confirma con `ver` que cada idea quedó en la hoja y reporta los
