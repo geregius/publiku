@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Contenido</title>
+  <meta name="theme-color" content="#042C53">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Contenido">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=20261216a">
+  <script type="module" src="js/main.js?v=20261216a"></script>
+</head>
+<body>
+  <header class="barra">
+    <h1 id="titulo">Contenido</h1>
+    <button id="sync" class="sync" type="button" aria-live="polite"></button>
+  </header>
+  <div id="aviso" class="aviso" hidden></div>
+  <main id="vista"></main>
+  <nav class="nav" id="nav" aria-label="Secciones">
+    <a href="#/" data-ruta="inicio"><span class="ic">▦</span>Ideas</a>
+    <a href="#/calendario" data-ruta="calendario"><span class="ic">▤</span>Calendario</a>
+    <a href="#/metricas" data-ruta="metricas"><span class="ic">▥</span>Métricas</a>
+    <a href="#/ajustes" data-ruta="ajustes"><span class="ic">⚙</span>Ajustes</a>
+  </nav>
+  <div id="capa"></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript>Esta app necesita JavaScript.</noscript>
+</body>
+</html>

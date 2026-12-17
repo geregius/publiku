@@ -1,0 +1,20 @@
+{
+  "name": "Contenido",
+  "short_name": "Contenido",
+  "description": "Ideas de contenido y publicación en Instagram, TikTok y Facebook.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#042C53",
+  "theme_color": "#042C53",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nueva idea", "short_name": "+ Idea", "url": "./#/nueva" }
+  ]
+}

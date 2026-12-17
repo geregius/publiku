@@ -1,0 +1,158 @@
+# Contenido — app personal de ideas y publicación
+
+App personal de Rafael (uso propio, una sola persona) para anotar ideas de
+contenido, llevarlas por estados y publicarlas en Instagram, TikTok y
+Facebook desde el celular. **Costo cero** por regla: nada de servicios de
+pago, nada de Firebase Storage, nada de scraping ni de automatizar las apps
+de las redes. Los videos nunca se suben a un servidor: se quedan en el
+celular (o en Drive como enlace de referencia).
+
+Creada el 2026-12-16. Repo `geregius/contenido-app` (**público**, porque
+GitHub Pages gratis lo exige; el código no guarda ningún secreto).
+
+## Stack (decidido con Rafael el 2026-12-16)
+
+| Pieza | Qué es |
+|---|---|
+| Datos | Hoja de Google Sheets en el Drive de Rafael (pestañas Marcas, Ideas, Metricas) |
+| API | Google Apps Script ligado a la hoja, publicado como Web App: **Ejecutar como: yo · Acceso: cualquier usuario**. Archivo `apps-script/Codigo.gs` |
+| App | PWA en HTML, CSS y JavaScript con módulos, **sin framework ni compilación**, en `app/` |
+| Hosting | GitHub Pages con Actions (`.github/workflows/pages.yml` publica `app/`). Dirección: https://geregius.github.io/contenido-app/ |
+| Subdominio | Ninguno por ahora. Si se quiere `contenido.konektu.co`, preguntarle a Rafael (regla global de dominio) |
+
+Por qué no Firebase: la fase 2 (métricas diarias y publicación automática)
+necesita tareas programadas; en Apps Script son gratis y en Firebase
+exigirían Blaze + Cloud Scheduler, cuyo nivel gratuito ya está agotado.
+Además Rafael quiere ver y editar las ideas en una hoja.
+
+## Cómo funciona
+
+- **Una sola acción en la API: `sync`.** La app manda `{token, accion:'sync', ops:[…]}`
+  por POST con `Content-Type: text/plain` (evita la consulta previa de CORS,
+  que Apps Script no atiende). La API aplica las operaciones en orden, bajo
+  `LockService`, y devuelve todos los datos. Operaciones: `guardarIdea`
+  (crea o actualiza; solo campos de la lista `EDITABLES`), `marcarPublicada`
+  (fecha y enlace por red; si todas las redes de la idea tienen fecha, pasa a
+  Publicado) y `guardarMetrica` (inserta o actualiza por `id_idea + red + fecha`).
+- **Apps Script siempre responde HTTP 200**: el código va en el cuerpo
+  (`{ok:false, error:401}` sin token válido; 429 tras 20 intentos fallidos
+  en 15 minutos; 400 o 413 para peticiones malas).
+- **Primero el teléfono**: todo se escribe en IndexedDB y en una cola; la cola
+  sube cuando hay señal (al abrir, al volver a la app, al recuperar
+  conexión o tocando la insignia de sincronización). Sirve para anotar sin
+  señal manejando Uber.
+- **Ids** los crea la app (`I-aammdd-xxxxx`), así una idea anotada sin señal
+  ya tiene id.
+- **Fechas** como texto `aaaa-mm-dd hh:mm` en hora de Colombia; las
+  columnas de Ideas están en formato texto para que Sheets no las convierta.
+- **Publicar**: elegir red (se copia el copy + hashtags dentro del toque) →
+  escoger video o fotos → `navigator.share({files})` → al volver, «¿Lo
+  publicaste?». Plan B si el navegador no puede compartir archivos: botones
+  que abren cada red. Hacen falta dos toques porque el navegador solo abre el
+  menú de compartir justo después de un toque y escoger el archivo no cuenta.
+- Los textos de la hoja entran al DOM siempre como texto (`h()` en
+  `app/js/util.js`); nunca `innerHTML`.
+
+## Estructura
+
+```
+apps-script/Codigo.gs        API + menú «Contenido» + configurar() que arma la hoja
+apps-script/appsscript.json  zona horaria America/Bogota
+app/index.html               cascarón, CSP, manifiesto
+app/js/main.js               rutas, conexión (primera vez), ajustes, sincronización
+app/js/estado.js             datos locales, cola, aplicarLocal (espejo de la API)
+app/js/api.js                llamada a la Web App y validación de la dirección
+app/js/almacen.js            IndexedDB
+app/js/inicio.js             tablero por estado, filtros, «+ Idea»
+app/js/detalle.js            detalle editable, copiar copys
+app/js/publicar.js           flujo de publicar
+app/js/calendario.js         semana por día y marca
+app/js/metricas.js           formulario y lo mejor y lo peor del mes
+app/sw.js                    service worker (red primero, copia si no responde en 3 s)
+herramientas/servidor-local.mjs  sirve app/ y corre Codigo.gs REAL sobre una hoja simulada
+docs/instalacion.md          pasos para crear la hoja y publicar la Web App
+docs/pruebas.md              lista de pruebas en Android y iPhone
+docs/revision-seguridad.md   reporte de la revisión de seguridad
+```
+
+## Probar en local
+
+`node herramientas/servidor-local.mjs` → http://localhost:5080 (el 5060 lo
+bloquean los navegadores). En la app: dirección `http://localhost:5080/api`
+y el token que imprime la consola (o fijarlo con la variable `TOKEN`).
+`/__hoja` muestra la hoja simulada. Desde Claude Code: launch `contenido-app`.
+
+## Al cambiar código
+
+- **Subir la versión** en `index.html` (`?v=`), en `sw.js` (`CACHE` y la
+  lista `ARCHIVOS`) y en `VERSION` de `main.js`. El service worker toma la red
+  primero, pero sin cambiar `CACHE` el celular puede quedarse con la copia vieja
+  sin conexión.
+- Si se agrega un archivo JS, sumarlo a `ARCHIVOS` en `sw.js`.
+- Si cambia la API, cambiar también `aplicarLocal` en `estado.js` (es su espejo).
+- **Apps Script no se actualiza con git**: después de editar `Codigo.gs` hay
+  que pegarlo en el editor y hacer Implementar → Gestionar implementaciones →
+  editar → Versión nueva (así la dirección `/exec` no cambia).
+
+## Excepción de seguridad aceptada (2026-12-16)
+
+La regla global dice «sin tokens en localStorage». Aquí el token de la API
+vive en IndexedDB del teléfono porque una PWA sin servidor propio no tiene
+otro lugar y Rafael lo pidió así. Defensas: CSP estricta sin scripts de
+terceros, `referrer` desactivado, token de 256 bits que nunca va en la URL,
+límite de intentos, botón «Olvidar token y datos», menú «Cambiar token» en
+la hoja, y la dirección + token se escriben en el celular (el repo no los
+tiene). Rafael aprobó el plan con esta excepción el 2026-12-16.
+
+## Revisión de seguridad del inicio de sesión
+
+**2026-12-16** (no hay login de usuarios; el «acceso» es el token):
+
+1. Permisos en el servidor: **cumple**. `doPost` valida el token antes de tocar la hoja (`apps-script/Codigo.gs`, `doPost`); sin él responde 401. Probado.
+2. Códigos y enlaces de verificación: **no aplica** (no hay).
+3. Tokens en el cliente: **excepción aceptada** (ver arriba). Token en IndexedDB, nunca en el código ni en la URL.
+4. Límite de intentos: **cumple**. 20 fallos en 15 min bloquean la API (`MAX_FALLOS`, CacheService). Probado: el intento 22 devuelve 429.
+5. Contraseñas: **no aplica** (no hay contraseñas; el token es aleatorio de 256 bits).
+
+Reporte completo de `revision-seguridad-entrega`: `docs/revision-seguridad.md`.
+
+## Fase 2 (documentada, NO construida)
+
+Pedido de Rafael para más adelante:
+
+1. **Métricas automáticas diarias.** Un activador por tiempo de Apps Script
+   (gratis) que cada día llame a la API de Meta (Instagram Graph API:
+   insights de cada medio; Facebook Pages API) y a la API de TikTok (Display
+   API, `video/query` con `view_count`, `like_count`, `comment_count`,
+   `share_count`) y escriba en `Metricas` con `fuente = 'api'`, usando la misma
+   clave `id_idea + red + fecha` que ya usa `guardarMetrica` (actualiza, no
+   duplica). Para enlazar cada publicación con su idea sirven las columnas
+   `url_ig`, `url_tt`, `url_fb` (de ahí sale el id del medio).
+   Requisitos: cuenta de Instagram profesional vinculada a una página de
+   Facebook, app en Meta for Developers con token de larga duración (60 días;
+   renovarlo con el mismo activador), app en TikTok for Developers con Login
+   Kit y Display API (el token de usuario se renueva con refresh token).
+   Tokens en Propiedades del script, nunca en la hoja.
+2. **Publicación automática en Instagram y Facebook** por la Graph API
+   (Content Publishing: contenedor de medio + `media_publish`) desde la hoja.
+   **Límite**: la API exige que el video esté en una **URL pública**; los
+   videos hoy se quedan en el celular. Habría que decidir con Rafael dónde
+   alojarlos gratis (p. ej. un enlace público temporal de Drive) antes de
+   construirla. TikTok tiene su propia Content Posting API, con revisión de
+   la app por parte de TikTok.
+
+## Estado
+
+- 2026-12-16: etapas 1 a 4 construidas y probadas en local (Chrome con
+  simulación de celular, modo claro y oscuro): conexión, tablero, «+ Idea»,
+  cola sin señal, detalle, estados, copiar, publicar (plan B, porque el
+  navegador de prueba no comparte archivos), calendario y métricas. Revisión
+  de seguridad hecha (apto con pendientes; ver reporte). Publicada en GitHub Pages.
+- **Pendiente de Rafael**: crear la hoja y publicar la Web App
+  (`docs/instalacion.md`), conectar el celular, y hacer las pruebas de
+  `docs/pruebas.md` en Android (Chrome) e iPhone (Safari) instalada como app.
+  El compartir con archivos solo se puede probar en un celular real.
+- Ideas de ejemplo: 4 (una por marca; el pedido decía 3 y una por marca, y
+  son cuatro marcas). Tienen la nota «Ejemplo: bórrala cuando quieras».
+- Usuarios de redes: solo KONEKTU tiene `@konektu.co` (IG y TikTok); los
+  demás los llena Rafael en la pestaña Marcas. Colores propuestos, editables.

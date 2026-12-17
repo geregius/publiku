@@ -1,0 +1,154 @@
+// Detalle de una idea: todo editable, estado con un toque, copiar copys.
+import { ESTADOS, FORMATOS, REDES, marcas, ideaPorId, encolar } from './estado.js';
+import { h, colorSeguro, copiar, aviso, fechaCorta } from './util.js';
+import { abrirPublicar } from './publicar.js';
+
+export function vistaDetalle(id) {
+  const idea = ideaPorId(id);
+  if (!idea) {
+    return { el: h('div', { class: 'pagina' }, h('p', {}, 'No encontré esa idea.'), h('a', { class: 'btn', href: '#/' }, 'Volver a las ideas')) };
+  }
+
+  // Tras cada sincronización llegan objetos nuevos: siempre leer el actual.
+  const I = () => ideaPorId(id) || idea;
+  const guardarCampo = (campo, valor) => {
+    if (String(I()[campo] ?? '') === String(valor)) return;
+    encolar({ op: 'guardarIdea', id, campos: { [campo]: valor } });
+  };
+
+  // Estado: un toque.
+  const chipsEstado = h('div', { class: 'estados' });
+  const pintarEstados = () => chipsEstado.replaceChildren(...ESTADOS.map((e) => h('button', {
+    type: 'button', class: 'chip', 'aria-pressed': String(I().estado === e),
+    onclick: () => { guardarCampo('estado', e); pintarEstados(); aviso('Estado: ' + e); }
+  }, e)));
+  pintarEstados();
+
+  const texto = (campo, etiqueta, opciones = {}) => {
+    const props = {
+      value: idea[campo] ?? '', maxlength: 5000,
+      onchange: (e) => guardarCampo(campo, e.target.value.trim()),
+      ...opciones.props
+    };
+    const control = opciones.area ? h('textarea', { rows: opciones.filas || 3, ...props }) : h('input', { type: 'text', ...props });
+    const cab = opciones.copiar
+      ? h('span', { class: 'etiqueta-fila' }, etiqueta,
+          h('span', { class: 'cuenta-car' }, `${String(control.value).length} car.`),
+          h('button', {
+            type: 'button', class: 'btn chico', onclick: async () => {
+              const t = opciones.copiar(control.value);
+              aviso((await copiar(t)) ? 'Copiado' : 'No se pudo copiar');
+            }
+          }, 'Copiar'))
+      : etiqueta;
+    if (opciones.copiar) control.addEventListener('input', () => { cab.querySelector('.cuenta-car').textContent = `${control.value.length} car.`; });
+    return h('label', {}, cab, control);
+  };
+
+  const conHashtags = (t) => [t.trim(), String(document.getElementById('hashtags')?.value || idea.hashtags || '').trim()].filter(Boolean).join('\n\n');
+
+  const marca = h('select', { onchange: (e) => { guardarCampo('marca', e.target.value); pintarCabecera(); } },
+    marcas().map((m) => h('option', { value: m.id, selected: m.id === idea.marca }, m.nombre)));
+  const formato = h('select', { onchange: (e) => guardarCampo('formato', e.target.value) },
+    h('option', { value: '' }, '—'),
+    FORMATOS.map((f) => h('option', { value: f, selected: f === idea.formato }, f)));
+
+  const redesActuales = () => String(I().redes || '').split(',').filter(Boolean);
+  const chipsRedes = h('div', { class: 'filtros' });
+  const pintarRedes = () => chipsRedes.replaceChildren(...REDES.map((r) => h('button', {
+    type: 'button', class: 'chip', 'aria-pressed': String(redesActuales().includes(r.id)),
+    onclick: () => {
+      const actuales = redesActuales();
+      const nuevas = actuales.includes(r.id) ? actuales.filter((x) => x !== r.id) : [...actuales, r.id];
+      guardarCampo('redes', REDES.map((x) => x.id).filter((x) => nuevas.includes(x)).join(','));
+      pintarRedes();
+      pintarPublicaciones();
+    }
+  }, r.nombre)));
+  pintarRedes();
+
+  const planeada = h('input', {
+    type: 'datetime-local', value: String(idea.planeada || '').replace(' ', 'T').slice(0, 16),
+    onchange: (e) => guardarCampo('planeada', e.target.value ? e.target.value.replace('T', ' ') : '')
+  });
+
+  const video = h('input', {
+    type: 'url', inputmode: 'url', placeholder: 'https://drive.google.com/…', value: idea.video_drive || '',
+    onchange: (e) => {
+      const v = e.target.value.trim();
+      if (v && !/^https:\/\//i.test(v)) { aviso('El enlace debe empezar por https://'); return; }
+      guardarCampo('video_drive', v);
+    }
+  });
+
+  const publicaciones = h('div', { class: 'pila' });
+  function pintarPublicaciones() {
+    const redes = redesActuales();
+    publicaciones.replaceChildren(...(redes.length ? REDES.filter((r) => redes.includes(r.id)).map((r) => {
+      const fecha = I()['pub_' + r.k];
+      const url = I()['url_' + r.k];
+      return h('div', { class: 'pub-fila' },
+        h('strong', {}, r.nombre),
+        h('span', { class: fecha ? 'ok' : 'nota' }, fecha ? 'Publicado ' + fechaCorta(fecha) : 'Sin publicar'),
+        h('input', {
+          type: 'url', inputmode: 'url', placeholder: 'Enlace de la publicación', value: url || '',
+          'aria-label': 'Enlace en ' + r.nombre,
+          onchange: (e) => {
+            const v = e.target.value.trim();
+            if (v && !/^https:\/\//i.test(v)) { aviso('El enlace debe empezar por https://'); return; }
+            guardarCampo('url_' + r.k, v);
+          }
+        }),
+        url && /^https:\/\//i.test(url) ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: 'btn chico' }, 'Abrir') : null,
+        fecha ? h('button', {
+          type: 'button', class: 'btn chico', onclick: () => {
+            if (!confirm(`¿Quitar la fecha de publicación en ${r.nombre}?`)) return;
+            guardarCampo('pub_' + r.k, '');
+            pintarPublicaciones();
+          }
+        }, 'Quitar fecha') : null);
+    }) : [h('p', { class: 'nota' }, 'Elige al menos una red.')]));
+  }
+  pintarPublicaciones();
+
+  const cabecera = h('div', { class: 'detalle-cab' });
+  function pintarCabecera() {
+    const m = marcas().find((x) => x.id === I().marca);
+    cabecera.replaceChildren(
+      h('a', { href: '#/', class: 'btn-icono', 'aria-label': 'Volver' }, '←'),
+      h('span', { class: 'punto', style: { '--c': colorSeguro(m?.color) } }),
+      h('span', { class: 'nota' }, `${m?.nombre || I().marca} · ${id}`));
+  }
+  pintarCabecera();
+
+  const el = h('div', { class: 'pagina pila detalle' },
+    cabecera,
+    chipsEstado,
+    h('button', {
+      type: 'button', class: 'btn grande primario',
+      onclick: () => abrirPublicar(I(), () => { pintarPublicaciones(); pintarEstados(); })
+    }, 'Publicar'),
+    h('section', { class: 'tarjeta pila' },
+      texto('titulo', 'Título', { props: { maxlength: 200 } }),
+      texto('linea', 'La idea en una línea', { area: true, filas: 2 }),
+      texto('gancho', 'Gancho', { area: true, filas: 2 }),
+      texto('guion', 'Guion', { area: true, filas: 6 }),
+      h('div', { class: 'dos' }, h('label', {}, 'Marca', marca), h('label', {}, 'Formato', formato)),
+      h('div', {}, h('span', { class: 'etiqueta' }, 'Redes'), chipsRedes),
+      h('label', {}, 'Fecha y hora planeadas', planeada)),
+    h('section', { class: 'tarjeta pila' },
+      h('h2', {}, 'Textos para publicar'),
+      texto('copy_ig', 'Copy de Instagram', { area: true, filas: 4, copiar: conHashtags }),
+      texto('copy_tt', 'Copy de TikTok', { area: true, filas: 3, copiar: conHashtags }),
+      texto('copy_fb', 'Copy de Facebook', { area: true, filas: 4, copiar: conHashtags }),
+      texto('hashtags', 'Hashtags', { area: true, filas: 2, props: { id: 'hashtags' }, copiar: (t) => t.trim() }),
+      h('p', { class: 'nota' }, '«Copiar» en cada copy incluye los hashtags.')),
+    h('section', { class: 'tarjeta pila' },
+      h('h2', {}, 'Video y publicaciones'),
+      h('label', {}, 'Enlace del video en Drive (opcional)', video),
+      publicaciones),
+    h('section', { class: 'tarjeta pila' },
+      texto('notas', 'Notas', { area: true, filas: 3 })));
+
+  return { el };
+}

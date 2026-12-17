@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "contenido-app",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["herramientas/servidor-local.mjs"],
+      "port": 5080
+    }
+  ]
+}
