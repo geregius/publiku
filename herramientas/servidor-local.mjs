@@ -14,7 +14,14 @@ const PUERTO = Number(process.env.PORT || 5080);
 const ZONA = 'America/Bogota';
 
 // ── Hoja simulada ───────────────────────────────────────────────────────────
-const nada = new Proxy({}, { get: (_, k) => (k === 'build' ? () => ({}) : () => nada) });
+let esCasilla = false;
+const nada = new Proxy({}, {
+  get: (_, k) => {
+    if (k === 'requireCheckbox') return () => { esCasilla = true; return nada; };
+    if (k === 'build') return () => { const r = { casilla: esCasilla }; esCasilla = false; return r; };
+    return () => nada;
+  }
+});
 
 function crearHoja(nombre) {
   const datos = [];
@@ -28,7 +35,11 @@ function crearHoja(nombre) {
       setValues: (v) => { asegurar(f - 1 + nf, c - 1 + nc); v.forEach((fila, i) => fila.forEach((x, j) => { datos[f - 1 + i][c - 1 + j] = limpiar(x); })); return r; },
       setValue: (x) => { asegurar(f, c); datos[f - 1][c - 1] = limpiar(x); return r; },
       // Como en Sheets real: formato y listas hacen que getLastRow cuente esas filas.
-      setDataValidation: () => { conFormato = Math.max(conFormato, f - 1 + nf); return px; },
+      setDataValidation: (regla) => {
+        conFormato = Math.max(conFormato, f - 1 + nf);
+        if (regla && regla.casilla) { asegurar(f - 1 + nf, c - 1 + nc); for (let i = 0; i < nf; i++) if (datos[f - 1 + i][c - 1] === '') datos[f - 1 + i][c - 1] = false; }
+        return px;
+      },
       setNumberFormat: () => { conFormato = Math.max(conFormato, f - 1 + nf); return px; }
     };
     const px = new Proxy(r, { get: (o, k) => o[k] ?? (() => px) });

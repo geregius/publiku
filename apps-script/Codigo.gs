@@ -535,7 +535,9 @@ function leerFilas_(hoja) {
   var filas = [];
   for (var r = 1; r < datos.length; r++) {
     var fila = datos[r];
-    if (fila.every(function (v) { return v === '' || v === null; })) continue;
+    // Una fila cuenta solo si tiene la primera columna (el id). Así no
+    // aparecen filas que solo tienen una casilla vacía (FALSE) o formato.
+    if (String(fila[0] === null ? '' : fila[0]).trim() === '') continue;
     var o = {};
     cab.forEach(function (c, i) {
       if (!c) return;
