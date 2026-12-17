@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 
 const CONFIG = process.env.CONTENIDO_CONFIG || 'D:\\Konektu\\Llaves\\contenido-app.json';
 const CARPETA_VIDEOS = 'Contenido app - Videos';
@@ -148,14 +149,31 @@ function buscarCarpetaDrive() {
 const comandos = {
   async conectar() {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    const url = (opcion('url') || await rl.question('URL de la Web App (termina en /exec): ')).trim();
-    if (!direccionValida(url)) { rl.close(); salir('Esa no es la URL de la Web App.'); }
-    let token = (process.env.CONTENIDO_TOKEN || '').trim();
-    for (let intento = 0; !token && intento < 3; intento++) {
-      token = (await rl.question('Token (menú Contenido → Ver token): ')).trim();
-      if (!token) console.log('No llegó ningún token (quizás un Enter de más al pegar la URL). Pégalo otra vez.');
+    // Sin tener que pegar: si presiona Enter sin escribir, se lee lo copiado.
+    const portapapeles = () => {
+      try {
+        return execFileSync('powershell', ['-NoProfile', '-Command', 'Get-Clipboard -Raw'], { encoding: 'utf8' }).trim();
+      } catch { return ''; }
+    };
+    async function pedir(pregunta) {
+      const escrito = (await rl.question(pregunta)).trim();
+      return escrito || portapapeles();
     }
-    if (token.length < 16) { rl.close(); salir('Ese token es muy corto. Cópialo completo desde la hoja.'); }
+    let url = opcion('url');
+    for (let i = 0; !url && i < 3; i++) {
+      const v = (await pedir('Copia la URL de la Web App (termina en /exec) y presiona Enter aquí: ')).split(/\s+/)[0];
+      if (direccionValida(v)) url = v;
+      else console.log('Lo copiado no es la URL /exec. Cópiala otra vez y presiona Enter.');
+    }
+    if (!url || !direccionValida(url)) { rl.close(); salir('No recibí la URL de la Web App.'); }
+    let token = (process.env.CONTENIDO_TOKEN || '').trim();
+    for (let i = 0; !token && i < 3; i++) {
+      const v = (await pedir('Ahora copia el token (menú Contenido → Ver token) y presiona Enter aquí: ')).split(/\s+/)[0];
+      if (v && v !== url && /^[A-Za-z0-9_-]{16,}$/.test(v)) token = v;
+      else console.log('Lo copiado no parece el token. Cópialo otra vez (solo el token) y presiona Enter.');
+    }
+    if (!token) { rl.close(); salir('No recibí el token.'); }
+    console.log('Token recibido (no se muestra).');
     let carpeta = opcion('carpeta') || buscarCarpetaDrive();
     if (!carpeta) {
       carpeta = (await rl.question('No encontré Google Drive para escritorio. Ruta de la carpeta «Contenido app - Videos» (Enter para dejarlo para después): ')).trim() || null;
