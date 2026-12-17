@@ -154,10 +154,23 @@ Pedido de Rafael para más adelante:
   cola sin señal, detalle, estados, copiar, publicar (plan B, porque el
   navegador de prueba no comparte archivos), calendario y métricas. Revisión
   de seguridad hecha (apto con pendientes; ver reporte). Publicada en GitHub Pages.
-- **Pendiente de Rafael**: crear la hoja y publicar la Web App
-  (`docs/instalacion.md`), conectar el celular, y hacer las pruebas de
-  `docs/pruebas.md` en Android (Chrome) e iPhone (Safari) instalada como app.
-  El compartir con archivos solo se puede probar en un celular real.
+- 2026-12-17: **instalada y conectada en el iPhone de Rafael**, guiado paso a
+  paso. Hoja «Contenido» creada en su Drive (privada), script pegado con el
+  arreglo de `escribirFila_`, Web App publicada (Ejecutar como: él · Cualquier
+  usuario; la URL `/exec` responde 401 sin token), app instalada con «Agregar a
+  inicio» y primera idea real guardada en la fila 2. Rafael borró las 4 ideas
+  de ejemplo a propósito: **no volver a ejecutar `configurar`** salvo que él lo
+  pida (recargaría los ejemplos). En iPhone la app instalada no comparte datos
+  con Safari: hubo que conectar dos veces (normal).
+- **Facebook por marca (2026-12-17):** Personal publica en su **perfil**
+  (`@rafael.balaguera.2025`); KONEKTU y Monety360 tienen **página** (falta que
+  Rafael anote el nombre en `fb_usuario`); Momentos de Honestidad **no tiene
+  Facebook** (solo TikTok). Para publicar en una página se elige **Meta Business
+  Suite** en el menú de compartir. Propuesto y aún no pedido: que el plan B
+  de Facebook abra Business Suite para las marcas con página.
+- **Pendiente**: pruebas 3 y 6 a 14 de `docs/pruebas.md` en el iPhone
+  (sobre todo compartir un video real, que solo se puede probar en el celular)
+  y en Android si lo usa.
 - Ideas de ejemplo: 4 (una por marca; el pedido decía 3 y una por marca, y
   son cuatro marcas). Tienen la nota «Ejemplo: bórrala cuando quieras».
 - Usuarios de redes: solo KONEKTU tiene `@konektu.co` (IG y TikTok); los
