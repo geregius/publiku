@@ -126,7 +126,13 @@ export function vistaDetalle(id) {
     chipsEstado,
     h('button', {
       type: 'button', class: 'btn grande primario',
-      onclick: () => abrirPublicar(I(), () => { pintarPublicaciones(); pintarEstados(); })
+      onclick: () => {
+        try {
+          abrirPublicar(I(), () => { pintarPublicaciones(); pintarEstados(); });
+        } catch (err) {
+          aviso('No se pudo abrir Publicar: ' + (err && err.message || err), 9000);
+        }
+      }
     }, 'Publicar'),
     h('section', { class: 'tarjeta pila' },
       texto('titulo', 'Título', { props: { maxlength: 200 } }),

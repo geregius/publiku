@@ -86,12 +86,12 @@ export function numero(n) {
 }
 
 let temporizador;
-export function aviso(texto) {
+export function aviso(texto, ms = 2600) {
   const t = document.getElementById('toast');
   t.textContent = texto;
   t.hidden = false;
   clearTimeout(temporizador);
-  temporizador = setTimeout(() => { t.hidden = true; }, 2600);
+  temporizador = setTimeout(() => { t.hidden = true; }, ms);
 }
 
 /** Copia al portapapeles. Debe llamarse dentro de un toque del usuario. */

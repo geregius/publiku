@@ -6,7 +6,7 @@ import { vistaDetalle } from './detalle.js';
 import { vistaCalendario } from './calendario.js';
 import { vistaMetricas } from './metricas.js';
 
-const VERSION = '2026-12-16a';
+const VERSION = '2026-12-17a';
 const $vista = document.getElementById('vista');
 const $titulo = document.getElementById('titulo');
 const $sync = document.getElementById('sync');
@@ -159,6 +159,10 @@ function botonInstalar() {
 }
 
 // ── Arranque ────────────────────────────────────────────────────────────────
+// Cualquier error se muestra en pantalla: en el celular no hay consola.
+window.addEventListener('error', (e) => aviso('Error: ' + (e.message || 'desconocido'), 9000));
+window.addEventListener('unhandledrejection', (e) => aviso('Error: ' + (e.reason && e.reason.message || e.reason), 9000));
+
 $sync.addEventListener('click', () => sincronizar());
 window.addEventListener('hashchange', () => { cerrarHojas(); pintar(); });
 window.addEventListener('online', () => sincronizar());
