@@ -110,6 +110,7 @@ en el `CLAUDE.md` global**, no prompts por chat ni copias por proyecto.
   a Drive (más amplio que solo la hoja). Solo toca la carpeta de videos.
 - **Ejemplos**: se cargan una sola vez (propiedad `EJEMPLOS_CARGADOS`);
   `configurar` ya se puede volver a correr sin recargarlos.
+- **Skill global `/contenido`** (`~/.claude/skills/contenido/SKILL.md`, 2026-12-17, pedido de Rafael: «una sola skill que yo le diga lo que debe usar y haga todo»): marca por proyecto, busca el último video en `D:\Konektu\Videos\<Proyecto>`, arma la idea desde `share-copy.txt`, revisa los textos con las reglas de la marca, programa en la próxima fecha libre y entrega el video.
 - **Regla global**: sección «App Contenido» en `~/.claude/CLAUDE.md` (marcas
   por proyecto: los proyectos sin marca propia van como `konektu`). Las skills
   `monety-contenido`, `konektu-video` y `que-subo-hoy` tienen el paso de anotar
