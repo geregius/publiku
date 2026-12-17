@@ -1,7 +1,10 @@
-// Detalle de una idea: todo editable, estado con un toque, copiar copys.
-import { ESTADOS, FORMATOS, REDES, marcas, ideaPorId, encolar, sincronizar } from './estado.js';
+// Detalle de una idea. Se abre para LEER (gancho y guion grandes, Grabar y
+// Publicar a la mano); el formulario completo queda detrás de «Editar».
+import { FORMATOS, REDES, marcas, ideaPorId, encolar, sincronizar, esProgramado } from './estado.js';
 import { h, colorSeguro, copiar, aviso, fechaCorta } from './util.js';
 import { abrirPublicar } from './publicar.js';
+import { abrirGrabar } from './grabar.js';
+import { insignia } from './produccion.js';
 
 export function vistaDetalle(id) {
   const idea = ideaPorId(id);
@@ -25,18 +28,81 @@ export function vistaDetalle(id) {
     encolar({ op: 'guardarIdea', id, campos: { [campo]: valor } });
   };
 
-  // Estado: un toque.
-  const chipsEstado = h('div', { class: 'estados' });
-  const pintarEstados = () => chipsEstado.replaceChildren(...ESTADOS.map((e) => h('button', {
-    type: 'button', class: 'chip', 'aria-pressed': String(I().estado === e),
-    onclick: () => { guardarCampo('estado', e); pintarEstados(); aviso('Estado: ' + e); }
-  }, e)));
-  pintarEstados();
+  let modo = 'lectura';
+  const pendientes = new Map();
+  const cont = h('div', { class: 'pagina pila detalle' });
+  const pintar = () => {
+    cont.replaceChildren(...(modo === 'lectura'
+      ? lectura(id, I, () => { modo = 'edicion'; pintar(); window.scrollTo(0, 0); })
+      : edicion(id, I, guardarCampo, pendientes, () => {
+          // Guarda todo lo escrito, aunque el campo no haya perdido el foco.
+          for (const [campo, valor] of pendientes) guardarCampo(campo, valor);
+          pendientes.clear();
+          modo = 'lectura'; pintar(); window.scrollTo(0, 0);
+        })));
+  };
+  pintar();
+  return { el: cont, refrescar: () => { if (modo === 'lectura') pintar(); } };
+}
+
+function lectura(id, I, alEditar) {
+  const i = I();
+  const m = marcas().find((x) => x.id === i.marca);
+  const volver = (i.estado || 'Idea') === 'Idea' ? '#/' : '#/produccion';
+  const redes = REDES.filter((r) => String(i.redes || '').split(',').includes(r.id));
+  const conHashtags = (t) => [String(t || '').trim(), String(i.hashtags || '').trim()].filter(Boolean).join('\n\n');
+  const bloqueCopy = (r) => {
+    const t = String(i['copy_' + r.k] || '').trim();
+    return h('div', { class: 'copy' },
+      h('div', { class: 'etiqueta-fila' }, h('strong', {}, r.nombre),
+        h('button', { type: 'button', class: 'btn chico', onclick: async () => aviso((await copiar(conHashtags(t))) ? 'Copiado con hashtags' : 'No se pudo copiar') }, 'Copiar')),
+      h('p', { class: t ? 'texto-largo' : 'nota' }, t || 'Sin copy todavía.'));
+  };
+  const publicado = redes.filter((r) => i['pub_' + r.k]);
+  return [
+    h('div', { class: 'detalle-cab' },
+      h('a', { href: volver, class: 'btn-icono', 'aria-label': 'Volver' }, '←'),
+      h('span', { class: 'punto', style: { '--c': colorSeguro(m?.color) } }),
+      h('span', { class: 'nota cab-marca' }, m?.nombre || i.marca),
+      insignia(i, true)),
+    h('h2', { class: 'titulo-idea' }, i.titulo || i.linea || '(sin título)'),
+    h('p', { class: 'nota' }, [i.formato, redes.map((r) => r.nombre).join(' · '),
+      esProgramado(i.estado) && i.planeada ? fechaCorta(i.planeada) : ''].filter(Boolean).join(' · ')),
+    h('div', { class: 'dos' },
+      h('button', { type: 'button', class: 'btn grande primario', onclick: () => abrirGrabar(id) }, '● Grabar'),
+      h('button', {
+        type: 'button', class: 'btn grande lima', onclick: () => {
+          try { abrirPublicar(I()); } catch (err) { aviso('No se pudo abrir Publicar: ' + (err && err.message || err), 9000); }
+        }
+      }, 'Publicar')),
+    i.gancho ? h('section', { class: 'lectura' }, h('p', { class: 'etiqueta' }, 'Gancho'), h('p', { class: 'gancho' }, i.gancho)) : null,
+    h('section', { class: 'lectura' }, h('p', { class: 'etiqueta' }, 'Guion'),
+      i.guion ? h('p', { class: 'guion' }, i.guion)
+        : h('p', { class: 'nota' }, i.linea ? `Idea: ${i.linea}` : 'Sin guion todavía.', ' ',
+            h('button', { type: 'button', class: 'enlace', onclick: alEditar }, 'Escribirlo'))),
+    h('details', { class: 'plegable' }, h('summary', {}, 'Textos para publicar'),
+      redes.map(bloqueCopy),
+      h('div', { class: 'copy' }, h('div', { class: 'etiqueta-fila' }, h('strong', {}, 'Hashtags'),
+        h('button', { type: 'button', class: 'btn chico', onclick: async () => aviso((await copiar(String(i.hashtags || ''))) ? 'Copiado' : 'No se pudo copiar') }, 'Copiar')),
+        h('p', { class: i.hashtags ? 'texto-largo' : 'nota' }, i.hashtags || 'Sin hashtags.'))),
+    h('details', { class: 'plegable' }, h('summary', {}, 'Video y publicación'),
+      /^https:\/\//i.test(String(i.video_drive || '')) ? h('a', { class: 'btn', href: i.video_drive, target: '_blank', rel: 'noopener noreferrer' }, 'Abrir el video en Drive') : h('p', { class: 'nota' }, 'Sin video enlazado.'),
+      redes.map((r) => h('p', { class: i['pub_' + r.k] ? 'ok' : 'nota' }, `${r.nombre}: ${i['pub_' + r.k] ? 'publicado ' + fechaCorta(i['pub_' + r.k]) : 'sin publicar'}`)),
+      publicado.length ? null : null),
+    i.notas ? h('details', { class: 'plegable' }, h('summary', {}, 'Notas'), h('p', { class: 'texto-largo' }, i.notas)) : null,
+    h('button', { type: 'button', class: 'btn grande', onclick: alEditar }, 'Editar')
+  ].filter(Boolean);
+}
+
+function edicion(id, I, guardarCampo, pendientes, alTerminar) {
+  const idea = I();
+  // Tras cada sincronización llegan objetos nuevos: siempre leer el actual.
 
   const texto = (campo, etiqueta, opciones = {}) => {
     const props = {
       value: idea[campo] ?? '', maxlength: 5000,
-      onchange: (e) => guardarCampo(campo, e.target.value.trim()),
+      onchange: (e) => { pendientes.delete(campo); guardarCampo(campo, e.target.value.trim()); },
+      oninput: (e) => pendientes.set(campo, e.target.value.trim()),
       ...opciones.props
     };
     const control = opciones.area ? h('textarea', { rows: opciones.filas || 3, ...props }) : h('input', { type: 'text', ...props });
@@ -124,25 +190,14 @@ export function vistaDetalle(id) {
   function pintarCabecera() {
     const m = marcas().find((x) => x.id === I().marca);
     cabecera.replaceChildren(
-      h('a', { href: '#/', class: 'btn-icono', 'aria-label': 'Volver' }, '←'),
+      h('button', { type: 'button', class: 'btn-icono', 'aria-label': 'Terminar de editar', onclick: alTerminar }, '←'),
       h('span', { class: 'punto', style: { '--c': colorSeguro(m?.color) } }),
       h('span', { class: 'nota' }, `${m?.nombre || I().marca} · ${id}`));
   }
   pintarCabecera();
 
-  const el = h('div', { class: 'pagina pila detalle' },
+  return [
     cabecera,
-    chipsEstado,
-    h('button', {
-      type: 'button', class: 'btn grande lima',
-      onclick: () => {
-        try {
-          abrirPublicar(I(), () => { pintarPublicaciones(); pintarEstados(); });
-        } catch (err) {
-          aviso('No se pudo abrir Publicar: ' + (err && err.message || err), 9000);
-        }
-      }
-    }, 'Publicar'),
     h('section', { class: 'tarjeta pila' },
       texto('titulo', 'Título', { props: { maxlength: 200 } }),
       texto('linea', 'La idea en una línea', { area: true, filas: 2 }),
@@ -163,7 +218,7 @@ export function vistaDetalle(id) {
       h('label', {}, 'Enlace del video en Drive (opcional)', video),
       publicaciones),
     h('section', { class: 'tarjeta pila' },
-      texto('notas', 'Notas', { area: true, filas: 3 })));
+      texto('notas', 'Notas', { area: true, filas: 3 })),
+    h('button', { type: 'button', class: 'btn grande primario', onclick: alTerminar }, 'Listo')];
 
-  return { el };
 }

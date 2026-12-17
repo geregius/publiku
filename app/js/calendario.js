@@ -1,5 +1,5 @@
 // Calendario: ideas con fecha planeada en la semana, por día y marca.
-import { estado, marcas, marcaPorId } from './estado.js';
+import { estado, marcas, marcaPorId, etiquetaEstado } from './estado.js';
 import { h, colorSeguro, aFecha, hora, nombreDia, rangoSemana, diaTexto } from './util.js';
 
 const s = { base: new Date(), marca: '' };
@@ -28,7 +28,7 @@ export function vistaCalendario() {
             h('span', { class: 'punto', style: { '--c': colorSeguro(m?.color) } }),
             h('span', { class: 'carta-texto' },
               h('strong', {}, i.titulo || i.linea || '(sin título)'),
-              h('small', {}, [conHora ? hora(f) : 'Sin hora', m?.nombre, String(i.redes || '').replaceAll(',', ' '), i.estado].filter(Boolean).join(' · '))));
+              h('small', {}, [conHora ? hora(f) : 'Sin hora', m?.nombre, String(i.redes || '').replaceAll(',', ' '), etiquetaEstado(i.estado)].filter(Boolean).join(' · '))));
         }) : h('p', { class: 'vacio' }, 'Nada programado'));
     });
 

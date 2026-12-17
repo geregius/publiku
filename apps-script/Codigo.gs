@@ -28,7 +28,10 @@ var COLUMNAS = {
     'guardados', 'fuente', 'registrada']
 };
 
-var ESTADOS = ['Idea', 'Guion', 'Grabado', 'Editado', 'Programado', 'Publicado', 'Descartado'];
+var ESTADOS = ['Idea', 'Guion', 'Grabado', 'Editado', 'Programado', 'Programado en Metricool',
+  'Publicado', 'Publicado en Metricool', 'Descartado'];
+// «Programado» y «Publicado» a secas son a mano (desde Publiku).
+function esPublicado_(e) { return e === 'Publicado' || e === 'Publicado en Metricool'; }
 var FORMATOS = ['Carro 20 s', 'Carrusel', 'Historia', 'Reel'];
 var REDES = ['IG', 'TT', 'FB'];
 var NUMEROS = ['vistas', 'likes', 'comentarios', 'compartidos', 'guardados'];
@@ -218,8 +221,11 @@ function limpiarVideos_(hoja) {
     var fila = buscarFila_(hoja, cab, 'id', id);
     if (fila < 0) continue;
     var idea = filaComoObjeto_(hoja, cab, fila);
-    if (idea.estado !== 'Publicado') continue;
-    var ultima = ['pub_ig', 'pub_tt', 'pub_fb'].map(function (k) { return String(idea[k] || ''); }).sort().pop();
+    if (!esPublicado_(String(idea.estado))) continue;
+    // Fecha de referencia: la última publicación por red; si se publicó por
+    // Metricool y no hay fechas por red, la fecha planeada o la última edición.
+    var ultima = ['pub_ig', 'pub_tt', 'pub_fb'].map(function (k) { return String(idea[k] || ''); }).sort().pop() ||
+      String(idea.planeada || idea.actualizada || '');
     var cuando = ultima ? new Date(ultima.replace(' ', 'T') + (ultima.length === 10 ? 'T00:00' : '') + ':00-05:00') : null;
     if (!cuando || isNaN(cuando) || cuando > limite) continue;
     f.setTrashed(true);
@@ -412,7 +418,7 @@ function marcarPublicada_(ctx, op) {
   Object.keys(cambios).forEach(function (c) { idea[c] = cambios[c]; });
   var redes = String(idea.redes || '').split(',').filter(String);
   var todas = redes.length > 0 && redes.every(function (r) { return idea['pub_' + r.toLowerCase()]; });
-  if (todas) cambios.estado = 'Publicado';
+  if (todas && !esPublicado_(String(idea.estado))) cambios.estado = 'Publicado';
   cambios.actualizada = fecha_(new Date());
   escribirCampos_(hoja, cab, fila, cambios);
   return { ok: true, id: id, publicada: todas };

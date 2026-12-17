@@ -2,11 +2,12 @@ import { iniciar, estado, suscribir, sincronizar, conectar, olvidar } from './es
 import { direccionValida } from './api.js';
 import { h, aviso, cerrarHojas } from './util.js';
 import { vistaInicio, abrirNuevaIdea } from './inicio.js';
+import { vistaProduccion } from './produccion.js';
 import { vistaDetalle } from './detalle.js';
 import { vistaCalendario } from './calendario.js';
 import { vistaMetricas } from './metricas.js';
 
-const VERSION = '2026-12-17d';
+const VERSION = '2026-12-17e';
 const $vista = document.getElementById('vista');
 const $titulo = document.getElementById('titulo');
 const $sync = document.getElementById('sync');
@@ -35,8 +36,10 @@ function pintar() {
   }
   const vistas = {
     inicio: () => ['Ideas', vistaInicio()],
+    produccion: () => ['Producción', vistaProduccion()],
     idea: () => ['Idea', vistaDetalle(r.param)],
     calendario: () => ['Calendario', vistaCalendario()],
+    mas: () => ['Más', vistaMas()],
     metricas: () => ['Métricas', vistaMetricas()],
     ajustes: () => ['Ajustes', vistaAjustes()]
   };
@@ -50,7 +53,8 @@ function mostrar(titulo, vista, nombre) {
   actual = { nombre, refrescar: vista.refrescar };
   $nav.hidden = nombre === 'conexion';
   for (const a of $nav.querySelectorAll('a')) {
-    if (a.dataset.ruta === (nombre === 'idea' ? 'inicio' : nombre)) a.setAttribute('aria-current', 'page');
+    const activa = { idea: 'produccion', metricas: 'mas', ajustes: 'mas' }[nombre] || nombre;
+    if (a.dataset.ruta === activa) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   window.scrollTo(0, 0);
@@ -108,6 +112,19 @@ function vistaConexion() {
   h('p', { class: 'nota' }, 'El token se guarda solo en este teléfono. Si lo pierdes o cambias de celular, cámbialo en la hoja.'));
   function mostrarError(t) { error.textContent = t; error.hidden = false; }
   return { el: h('div', { class: 'pagina' }, form) };
+}
+
+// ── Más ─────────────────────────────────────────────────────────────────────
+function vistaMas() {
+  const enlace = (href, titulo, detalle) => h('a', { class: 'renglon grande', href },
+    h('span', { class: 'renglon-texto' }, titulo, h('small', {}, detalle)), h('span', { class: 'flecha' }, '›'));
+  return {
+    el: h('div', { class: 'pagina pila' },
+      h('div', { class: 'lista' },
+        enlace('#/metricas', 'Métricas', 'Registrar números y lo mejor y lo peor del mes'),
+        enlace('#/ajustes', 'Ajustes', 'Conexión, sincronizar, instalar, olvidar este teléfono')),
+      h('p', { class: 'nota' }, `Publiku by KONEKTU · versión ${VERSION}`))
+  };
 }
 
 // ── Ajustes ─────────────────────────────────────────────────────────────────

@@ -1,64 +1,39 @@
-// Inicio: tablero por estado, filtros y "+ Idea" rápido.
-import { estado, ESTADOS, REDES, marcas, marcaPorId, encolar } from './estado.js';
-import { h, colorSeguro, nuevoId, fechaCorta, abrirHoja, aviso } from './util.js';
+// Ideas: solo lo anotado (estado «Idea»), en una lista simple, y «+ Idea».
+import { estado, marcas, marcaPorId, encolar } from './estado.js';
+import { h, colorSeguro, nuevoId, abrirHoja, aviso, fechaCorta } from './util.js';
 
-const filtros = { marca: '', red: '', descartadas: false };
+const filtros = { marca: '' };
 
-export function vistaInicio() {
-  const el = h('div', { class: 'inicio' });
-  let scrollTablero = 0;
-
-  function pintar() {
-    const tablero = el.querySelector('.tablero');
-    if (tablero) scrollTablero = tablero.scrollLeft;
-    const ideas = estado().datos.ideas.filter((i) =>
-      (!filtros.marca || i.marca === filtros.marca) &&
-      (!filtros.red || String(i.redes || '').split(',').includes(filtros.red)));
-
-    const chipsMarca = [{ id: '', nombre: 'Todas' }, ...marcas()].map((m) =>
-      h('button', {
-        type: 'button', class: 'chip', 'aria-pressed': String(filtros.marca === m.id),
-        onclick: () => { filtros.marca = m.id; pintar(); }
-      }, m.id ? h('span', { class: 'punto', style: { '--c': colorSeguro(m.color) } }) : null, m.nombre));
-    const chipsRed = [{ id: '', nombre: 'Todas las redes' }, ...REDES].map((r) =>
-      h('button', {
-        type: 'button', class: 'chip', 'aria-pressed': String(filtros.red === r.id),
-        onclick: () => { filtros.red = r.id; pintar(); }
-      }, r.id || r.nombre));
-
-    const columnas = ESTADOS.filter((e) => e !== 'Descartado' || filtros.descartadas).map((e) => {
-      const lista = ideas.filter((i) => i.estado === e)
-        .sort((a, b) => String(a.planeada || '9').localeCompare(String(b.planeada || '9')) || String(b.creada).localeCompare(String(a.creada)));
-      return h('section', { class: 'columna', 'aria-label': e },
-        h('h2', {}, e, h('span', { class: 'cuenta' }, String(lista.length))),
-        lista.length ? lista.map(tarjeta) : h('p', { class: 'vacio' }, 'Nada aquí'));
-    });
-
-    const nuevo = h('div', {},
-      h('div', { class: 'filtros' }, chipsMarca),
-      h('div', { class: 'filtros' }, chipsRed,
-        h('button', {
-          type: 'button', class: 'chip', 'aria-pressed': String(filtros.descartadas),
-          onclick: () => { filtros.descartadas = !filtros.descartadas; pintar(); }
-        }, 'Descartadas')),
-      h('div', { class: 'tablero' }, columnas),
-      h('button', { class: 'fab', type: 'button', onclick: () => abrirNuevaIdea() }, '+ Idea'));
-    el.replaceChildren(nuevo);
-    el.querySelector('.tablero').scrollLeft = scrollTablero;
-  }
-
-  pintar();
-  return { el, refrescar: pintar };
+export function chipsMarcas(actual, alElegir) {
+  return h('div', { class: 'filtros' }, [{ id: '', nombre: 'Todas' }, ...marcas()].map((m) => h('button', {
+    type: 'button', class: 'chip', 'aria-pressed': String(actual === m.id), onclick: () => alElegir(m.id)
+  }, m.id ? h('span', { class: 'punto', style: { '--c': colorSeguro(m.color) } }) : null, m.nombre)));
 }
 
-function tarjeta(i) {
+export function renglon(i, extra, subtitulo) {
   const m = marcaPorId(i.marca);
-  return h('a', { class: 'carta', href: '#/idea/' + encodeURIComponent(i.id) },
+  return h('a', { class: 'renglon', href: '#/idea/' + encodeURIComponent(i.id) },
     h('span', { class: 'punto', style: { '--c': colorSeguro(m?.color) }, title: m?.nombre || i.marca }),
-    h('span', { class: 'carta-texto' },
-      h('strong', {}, i.titulo || i.linea || '(sin título)'),
-      h('small', {}, [i.formato, i.redes ? String(i.redes).replaceAll(',', ' ') : '', i.planeada ? fechaCorta(i.planeada) : '']
-        .filter(Boolean).join(' · '))));
+    h('span', { class: 'renglon-texto' }, i.titulo || i.linea || '(sin título)', subtitulo ? h('small', {}, subtitulo) : null),
+    extra || null);
+}
+
+export function vistaInicio() {
+  const el = h('div', { class: 'pagina-lista' });
+  function pintar() {
+    const ideas = estado().datos.ideas
+      .filter((i) => (i.estado || 'Idea') === 'Idea' && (!filtros.marca || i.marca === filtros.marca))
+      .sort((a, b) => String(b.creada).localeCompare(String(a.creada)));
+    el.replaceChildren(
+      chipsMarcas(filtros.marca, (id) => { filtros.marca = id; pintar(); }),
+      h('p', { class: 'resumen' }, ideas.length === 1 ? '1 idea por desarrollar' : `${ideas.length} ideas por desarrollar`),
+      ideas.length
+        ? h('div', { class: 'lista' }, ideas.map((i) => renglon(i, h('small', { class: 'renglon-dato' }, fechaCorta(i.creada).split(' · ')[0]))))
+        : h('div', { class: 'vacio-grande' }, h('p', {}, 'Sin ideas sueltas.'), h('p', { class: 'nota' }, 'Anota la próxima con «+ Idea».')),
+      h('button', { class: 'fab', type: 'button', onclick: () => abrirNuevaIdea() }, '+ Idea'));
+  }
+  pintar();
+  return { el, refrescar: pintar };
 }
 
 const CLAVE_MARCA = 'contenido.ultimaMarca';

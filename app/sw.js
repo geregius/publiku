@@ -1,11 +1,12 @@
 // Service worker: la app abre sin señal. Primero intenta la red (para
 // tener siempre la última versión) y si no responde en 3 s usa la copia.
 // Nunca guarda las llamadas a la hoja (son POST a otro dominio).
-const CACHE = 'contenido-20261217d';
+const CACHE = 'contenido-20261217e';
 const ARCHIVOS = [
-  './', './index.html', './styles.css?v=20261217d', './manifest.webmanifest',
-  './js/main.js?v=20261217d', './js/util.js', './js/almacen.js', './js/api.js', './js/estado.js',
+  './', './index.html', './styles.css?v=20261217e', './manifest.webmanifest',
+  './js/main.js?v=20261217e', './js/util.js', './js/almacen.js', './js/api.js', './js/estado.js',
   './js/inicio.js', './js/detalle.js', './js/publicar.js', './js/calendario.js', './js/metricas.js',
+  './js/estados.js', './js/produccion.js', './js/grabar.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/apple-touch-icon.png',
   './fuentes/inter-latin-400-normal.woff2', './fuentes/inter-latin-500-normal.woff2', './fuentes/inter-latin-700-normal.woff2',
   './fuentes/inter-latin-800-normal.woff2', './fuentes/inter-latin-900-normal.woff2'

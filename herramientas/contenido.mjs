@@ -13,7 +13,8 @@
 //   semana [--dias 14]               lo programado desde hoy
 //   nueva --archivo ideas.json       crea una o varias ideas (objeto o lista). También --json '{…}'
 //   editar <id> --json '{…}'         cambia campos (o --archivo)
-//   programar <id> "aaaa-mm-dd hh:mm"
+//   programar <id> "aaaa-mm-dd hh:mm" [--metricool]   (--metricool = «Programado en Metricool»)
+//   estado <id> "<estado>"           cambia el estado (p. ej. "Publicado en Metricool")
 //   video <id> <archivo.mp4> [--no-esperar]   copia el video a Drive y lo enlaza a la idea
 //   enlazar                          enlaza los videos que ya estén en la carpeta de Drive
 //
@@ -29,7 +30,7 @@ const CONFIG = process.env.CONTENIDO_CONFIG || 'D:\\Konektu\\Llaves\\contenido-a
 const CARPETA_VIDEOS = 'Contenido app - Videos';
 const APP = 'https://publiku.konektu.co';
 const enlace = (id) => `${APP}/#/idea/${encodeURIComponent(id)}`;
-const ESTADOS = ['Idea', 'Guion', 'Grabado', 'Editado', 'Programado', 'Publicado', 'Descartado'];
+const ESTADOS = ['Idea', 'Guion', 'Grabado', 'Editado', 'Programado', 'Programado en Metricool', 'Publicado', 'Publicado en Metricool', 'Descartado'];
 const REDES = { IG: 'ig', TT: 'tt', FB: 'fb' };
 const CAMPOS = ['marca', 'titulo', 'linea', 'gancho', 'guion', 'formato', 'redes', 'copy_ig', 'copy_tt', 'copy_fb',
   'hashtags', 'video_drive', 'estado', 'planeada', 'notas'];
@@ -45,6 +46,7 @@ function opcion(nombre, def = null) {
 }
 const CON_VALOR = new Set(['marca', 'estado', 'dias', 'archivo', 'json', 'origen', 'url', 'carpeta']);
 const posicionales = [];
+// (--metricool y --todas no llevan valor)
 for (let i = 1; i < args.length; i++) {
   if (args[i].startsWith('--')) { if (CON_VALOR.has(args[i].slice(2))) i++; continue; }
   posicionales.push(args[i]);
@@ -203,7 +205,7 @@ const comandos = {
     const estado = opcion('estado');
     const todas = opcion('todas');
     const lista = datos.ideas.filter((i) => (!marca || i.marca === marca) && (!estado || i.estado === estado) &&
-      (todas || estado || !['Publicado', 'Descartado'].includes(i.estado)));
+      (todas || estado || !['Publicado', 'Publicado en Metricool', 'Descartado'].includes(i.estado)));
     lista.sort((a, b) => ESTADOS.indexOf(a.estado) - ESTADOS.indexOf(b.estado) || String(a.planeada || '9').localeCompare(String(b.planeada || '9')));
     console.log(lista.length ? lista.map(linea).join('\n') : 'No hay ideas con ese filtro.');
   },
@@ -273,11 +275,21 @@ const comandos = {
     const { datos } = await sync();
     const idea = datos.ideas.find((i) => i.id === id) || salir('No existe ' + id);
     const campos = { planeada };
-    if (ESTADOS.indexOf(idea.estado) < ESTADOS.indexOf('Programado')) campos.estado = 'Programado';
+    if (opcion('metricool')) campos.estado = 'Programado en Metricool';
+    else if (ESTADOS.indexOf(idea.estado) < ESTADOS.indexOf('Programado')) campos.estado = 'Programado';
     const r = await sync([{ op: 'guardarIdea', id, campos }]);
     if (r.fallos.length) salir('✗ ' + r.fallos[0].mensaje);
     console.log(`✓ ${id} programada para ${planeada}\n    ${enlace(id)}`);
     avisarChoques(r.datos, [{ ...idea, planeada }]);
+  },
+
+  async estado() {
+    const [id, ...resto] = posicionales;
+    const nuevo = resto.join(' ').trim();
+    if (!id || !ESTADOS.includes(nuevo)) salir(`Uso: estado <id> "<estado>". Estados: ${ESTADOS.join(', ')}`);
+    const r = await sync([{ op: 'guardarIdea', id, campos: { estado: nuevo } }]);
+    if (r.fallos.length) salir('✗ ' + r.fallos[0].mensaje);
+    console.log(`✓ ${id} quedó en «${nuevo}»\n    ${enlace(id)}`);
   },
 
   async video() {
@@ -324,7 +336,7 @@ const comandos = {
 };
 
 if (!comandos[comando]) {
-  console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 20).map((l) => l.slice(3)).join('\n'));
+  console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 30).map((l) => l.slice(3)).join('\n'));
   process.exit(comando ? 1 : 0);
 }
 await comandos[comando]();

@@ -4,7 +4,23 @@ import { leer, guardar, borrarTodo } from './almacen.js';
 import { sincronizarConHoja } from './api.js';
 import { ahoraTexto } from './util.js';
 
-export const ESTADOS = ['Idea', 'Guion', 'Grabado', 'Editado', 'Programado', 'Publicado', 'Descartado'];
+export const ESTADOS = ['Idea', 'Guion', 'Grabado', 'Editado', 'Programado', 'Programado en Metricool',
+  'Publicado', 'Publicado en Metricool', 'Descartado'];
+export const esProgramado = (e) => e === 'Programado' || e === 'Programado en Metricool';
+export const esPublicado = (e) => e === 'Publicado' || e === 'Publicado en Metricool';
+/** Texto corto para las insignias. */
+export function etiquetaEstado(e) {
+  return { 'Programado en Metricool': 'En Metricool', 'Publicado en Metricool': 'Publicado · Metricool', Programado: 'A mano', Publicado: 'Publicado' }[e] || e || 'Idea';
+}
+/** Clase de color de la insignia. */
+export function claseEstado(e) {
+  if (e === 'Idea') return 'e-idea';
+  if (e === 'Guion') return 'e-guion';
+  if (e === 'Grabado' || e === 'Editado') return 'e-grabado';
+  if (esProgramado(e)) return 'e-programado';
+  if (esPublicado(e)) return 'e-publicado';
+  return 'e-descartado';
+}
 export const FORMATOS = ['Carro 20 s', 'Carrusel', 'Historia', 'Reel'];
 export const REDES = [
   { id: 'IG', k: 'ig', nombre: 'Instagram', abrir: 'https://www.instagram.com/' },
@@ -103,7 +119,7 @@ function aplicarLocal(op) {
     idea['pub_' + k] = op.fecha || ahora;
     if (op.url) idea['url_' + k] = op.url;
     const redes = String(idea.redes || '').split(',').filter(Boolean);
-    if (redes.length && redes.every((r) => idea['pub_' + r.toLowerCase()])) idea.estado = 'Publicado';
+    if (redes.length && redes.every((r) => idea['pub_' + r.toLowerCase()]) && !esPublicado(idea.estado)) idea.estado = 'Publicado';
     idea.actualizada = ahora;
   } else if (op.op === 'guardarMetrica') {
     const m = st.datos.metricas;
