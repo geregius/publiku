@@ -149,7 +149,8 @@ Konektu, Citu, Prospecta y los demás) y por serie.
   `ideas --proyecto x --serie y` filtra (sin distinguir mayúsculas). Si `nueva`
   no recibe proyecto, usa `--proyecto` o el nombre de la carpeta desde donde se
   anota (sin «Proyecto »).
-- **Para activarlo en la hoja real** (pasos de Rafael): pegar el
+- **Activo en la hoja real desde el 2026-12-18:** Rafael pegó el código, corrió `configurar` y publicó la versión nueva; las 39 ideas que había quedaron con proyecto (las 17 del calendario de Konektu, además con serie; la del piloto, en Citu).
+- **Cómo se activó** (por si hay que repetirlo): pegar el
   `apps-script/Codigo.gs` nuevo, menú Publiku → Configurar hoja (agrega las
   columnas) e Implementar → Gestionar implementaciones → Nueva versión. Antes de
   eso la API descarta los dos campos sin avisar.
