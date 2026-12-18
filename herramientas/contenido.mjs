@@ -8,7 +8,7 @@
 // Comandos:
 //   conectar                         pide URL /exec y token (una vez) y detecta la carpeta de Drive
 //   marcas                           marcas y sus redes
-//   ideas [--marca m] [--estado e] [--todas]   lista (sin Publicadas ni Descartadas, salvo --todas)
+//   ideas [--marca m] [--estado e] [--proyecto p] [--serie s] [--todas]   lista (sin Publicadas ni Descartadas, salvo --todas)
 //   ver <id>                         todos los campos de una idea
 //   semana [--dias 14]               lo programado desde hoy
 //   nueva --archivo ideas.json       crea una o varias ideas (objeto o lista). También --json '{…}'
@@ -33,7 +33,7 @@ const enlace = (id) => `${APP}/#/idea/${encodeURIComponent(id)}`;
 const ESTADOS = ['Idea', 'Guion', 'Grabado', 'Editado', 'Programado', 'Programado en Metricool', 'Publicado', 'Publicado en Metricool', 'Descartado'];
 const REDES = { IG: 'ig', TT: 'tt', FB: 'fb' };
 const CAMPOS = ['marca', 'titulo', 'linea', 'gancho', 'guion', 'formato', 'redes', 'copy_ig', 'copy_tt', 'copy_fb',
-  'hashtags', 'video_drive', 'estado', 'planeada', 'notas'];
+  'hashtags', 'video_drive', 'estado', 'planeada', 'notas', 'proyecto', 'serie'];
 
 // ── utilidades ──────────────────────────────────────────────────────────────
 const args = process.argv.slice(2);
@@ -121,7 +121,7 @@ function leerJson() {
 }
 
 function linea(i) {
-  const extra = [i.estado, i.marca, i.formato, i.redes, i.planeada && 'para ' + i.planeada, i.video_drive && 'con video'].filter(Boolean).join(' · ');
+  const extra = [i.estado, i.marca, [i.proyecto, i.serie].filter(Boolean).join(' / '), i.formato, i.redes, i.planeada && 'para ' + i.planeada, i.video_drive && 'con video'].filter(Boolean).join(' · ');
   return `${i.id}  ${i.titulo || i.linea || '(sin título)'}\n          ${extra}`;
 }
 
@@ -204,7 +204,11 @@ const comandos = {
     const marca = opcion('marca');
     const estado = opcion('estado');
     const todas = opcion('todas');
+    const igual = (a, b) => String(a || '').trim().toLowerCase() === String(b).trim().toLowerCase();
+    const proyecto = opcion('proyecto');
+    const serie = opcion('serie');
     const lista = datos.ideas.filter((i) => (!marca || i.marca === marca) && (!estado || i.estado === estado) &&
+      (!proyecto || igual(i.proyecto, proyecto)) && (!serie || igual(i.serie, serie)) &&
       (todas || estado || !['Publicado', 'Publicado en Metricool', 'Descartado'].includes(i.estado)));
     lista.sort((a, b) => ESTADOS.indexOf(a.estado) - ESTADOS.indexOf(b.estado) || String(a.planeada || '9').localeCompare(String(b.planeada || '9')));
     console.log(lista.length ? lista.map(linea).join('\n') : 'No hay ideas con ese filtro.');
@@ -241,6 +245,8 @@ const comandos = {
       for (const k of CAMPOS) if (x[k] != null && x[k] !== '') campos[k] = String(x[k]);
       campos.redes ||= redesDeMarca(m);
       campos.titulo ||= String(x.linea).slice(0, 80);
+      // Toda idea lleva su proyecto: el que diga el JSON, --proyecto, o la carpeta desde donde se anota.
+      campos.proyecto ||= opcion('proyecto') || origen.replace(/^Proyecto\s+/i, '');
       if (campos.planeada) campos.planeada = normalizarFecha(campos.planeada);
       if (campos.planeada && !x.estado) campos.estado = 'Programado';
       campos.notas = [campos.notas, `Origen: ${origen} (Claude, ${hoyTexto()}).`].filter(Boolean).join('\n');

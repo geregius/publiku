@@ -1,6 +1,6 @@
 // Detalle de una idea. Se abre para LEER (gancho y guion grandes, Grabar y
 // Publicar a la mano); el formulario completo queda detrás de «Editar».
-import { FORMATOS, REDES, marcas, ideaPorId, encolar, sincronizar, esProgramado } from './estado.js';
+import { FORMATOS, REDES, marcas, ideaPorId, encolar, sincronizar, esProgramado, estado } from './estado.js';
 import { h, colorSeguro, copiar, aviso, fechaCorta } from './util.js';
 import { abrirPublicar } from './publicar.js';
 import { abrirGrabar } from './grabar.js';
@@ -66,7 +66,7 @@ function lectura(id, I, alEditar) {
       h('span', { class: 'nota cab-marca' }, m?.nombre || i.marca),
       insignia(i, true)),
     h('h2', { class: 'titulo-idea' }, i.titulo || i.linea || '(sin título)'),
-    h('p', { class: 'nota' }, [i.formato, redes.map((r) => r.nombre).join(' · '),
+    h('p', { class: 'nota' }, [i.proyecto, i.serie, i.formato, redes.map((r) => r.nombre).join(' · '),
       esProgramado(i.estado) && i.planeada ? fechaCorta(i.planeada) : ''].filter(Boolean).join(' · ')),
     h('div', { class: 'dos' },
       h('button', { type: 'button', class: 'btn grande primario', onclick: () => abrirGrabar(id) }, '● Grabar'),
@@ -121,6 +121,10 @@ function edicion(id, I, guardarCampo, pendientes, alTerminar) {
   };
 
   const conHashtags = (t) => [t.trim(), String(document.getElementById('hashtags')?.value || idea.hashtags || '').trim()].filter(Boolean).join('\n\n');
+
+  // Sugerencias con lo que ya se ha usado, para no escribir el mismo proyecto de dos maneras.
+  const sugerencias = (idLista, campo) => h('datalist', { id: idLista },
+    [...new Set(estado().datos.ideas.map((x) => String(x[campo] || '').trim()).filter(Boolean))].sort().map((v) => h('option', { value: v })));
 
   const marca = h('select', { onchange: (e) => { guardarCampo('marca', e.target.value); pintarCabecera(); } },
     marcas().map((m) => h('option', { value: m.id, selected: m.id === idea.marca }, m.nombre)));
@@ -201,6 +205,10 @@ function edicion(id, I, guardarCampo, pendientes, alTerminar) {
     h('section', { class: 'tarjeta pila' },
       texto('titulo', 'Título', { props: { maxlength: 200 } }),
       texto('linea', 'La idea en una línea', { area: true, filas: 2 }),
+      h('div', { class: 'dos' },
+        texto('proyecto', 'Proyecto', { props: { maxlength: 60, list: 'lista-proyectos', placeholder: 'Konektu, Citu…', autocomplete: 'off' } }),
+        texto('serie', 'Serie', { props: { maxlength: 60, list: 'lista-series', placeholder: 'Opcional', autocomplete: 'off' } })),
+      sugerencias('lista-proyectos', 'proyecto'), sugerencias('lista-series', 'serie'),
       texto('gancho', 'Gancho', { area: true, filas: 2 }),
       texto('guion', 'Guion', { area: true, filas: 6 }),
       h('div', { class: 'dos' }, h('label', {}, 'Marca', marca), h('label', {}, 'Formato', formato)),

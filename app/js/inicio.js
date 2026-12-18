@@ -2,7 +2,37 @@
 import { estado, marcas, marcaPorId, encolar } from './estado.js';
 import { h, colorSeguro, nuevoId, abrirHoja, aviso, fechaCorta } from './util.js';
 
-const filtros = { marca: '' };
+// Un solo filtro para Ideas, Producción y Calendario: lo que eliges en una pestaña sigue en las otras.
+export const filtro = { marca: '', proyecto: '', serie: '' };
+
+const distintos = (lista, campo) => [...new Set(lista.map((i) => String(i[campo] || '').trim()).filter(Boolean))]
+  .sort((a, b) => a.localeCompare(b, 'es'));
+
+export function pasaFiltro(i) {
+  return (!filtro.marca || i.marca === filtro.marca) &&
+    (!filtro.proyecto || String(i.proyecto || '').trim() === filtro.proyecto) &&
+    (!filtro.serie || String(i.serie || '').trim() === filtro.serie);
+}
+
+function chipsTexto(etiqueta, todos, valores, actual, alElegir) {
+  return h('div', { class: 'filtros', role: 'group', 'aria-label': etiqueta }, [['', todos], ...valores.map((v) => [v, v])].map(([valor, texto]) => h('button', {
+    type: 'button', class: 'chip chip-sec', 'aria-pressed': String(actual === valor), onclick: () => alElegir(valor)
+  }, texto)));
+}
+
+/** Marca, y debajo proyecto y serie cuando las ideas los traen. */
+export function barraFiltros(pintar) {
+  const ideas = estado().datos.ideas.filter((i) => i.estado !== 'Descartado' && (!filtro.marca || i.marca === filtro.marca));
+  const proyectos = distintos(ideas, 'proyecto');
+  if (filtro.proyecto && !proyectos.includes(filtro.proyecto)) { filtro.proyecto = ''; filtro.serie = ''; }
+  const series = filtro.proyecto ? distintos(ideas.filter((i) => String(i.proyecto || '').trim() === filtro.proyecto), 'serie') : [];
+  if (filtro.serie && !series.includes(filtro.serie)) filtro.serie = '';
+  return [
+    chipsMarcas(filtro.marca, (id) => { filtro.marca = id; filtro.proyecto = ''; filtro.serie = ''; pintar(); }),
+    proyectos.length ? chipsTexto('Proyecto', 'Todos los proyectos', proyectos, filtro.proyecto, (v) => { filtro.proyecto = v; filtro.serie = ''; pintar(); }) : null,
+    series.length ? chipsTexto('Serie', 'Todas las series', series, filtro.serie, (v) => { filtro.serie = v; pintar(); }) : null
+  ].filter(Boolean);
+}
 
 export function chipsMarcas(actual, alElegir) {
   return h('div', { class: 'filtros' }, [{ id: '', nombre: 'Todas' }, ...marcas()].map((m) => h('button', {
@@ -14,18 +44,24 @@ export function renglon(i, extra, subtitulo) {
   const m = marcaPorId(i.marca);
   return h('a', { class: 'renglon', href: '#/idea/' + encodeURIComponent(i.id) },
     h('span', { class: 'punto', style: { '--c': colorSeguro(m?.color) }, title: m?.nombre || i.marca }),
-    h('span', { class: 'renglon-texto' }, i.titulo || i.linea || '(sin título)', subtitulo ? h('small', {}, subtitulo) : null),
+    h('span', { class: 'renglon-texto' }, i.titulo || i.linea || '(sin título)', pie(i, subtitulo)),
     extra || null);
+}
+
+/** Segunda línea del renglón: lo que pase la vista, más proyecto y serie (los que no estén ya filtrados). */
+function pie(i, subtitulo) {
+  const t = [subtitulo, filtro.proyecto ? '' : i.proyecto, filtro.serie ? '' : i.serie].map((x) => String(x || '').trim()).filter(Boolean).join(' · ');
+  return t ? h('small', {}, t) : null;
 }
 
 export function vistaInicio() {
   const el = h('div', { class: 'pagina-lista' });
   function pintar() {
     const ideas = estado().datos.ideas
-      .filter((i) => (i.estado || 'Idea') === 'Idea' && (!filtros.marca || i.marca === filtros.marca))
+      .filter((i) => (i.estado || 'Idea') === 'Idea' && pasaFiltro(i))
       .sort((a, b) => String(b.creada).localeCompare(String(a.creada)));
     el.replaceChildren(
-      chipsMarcas(filtros.marca, (id) => { filtros.marca = id; pintar(); }),
+      ...barraFiltros(pintar),
       h('p', { class: 'resumen' }, ideas.length === 1 ? '1 idea por desarrollar' : `${ideas.length} ideas por desarrollar`),
       ideas.length
         ? h('div', { class: 'lista' }, ideas.map((i) => renglon(i, h('small', { class: 'renglon-dato' }, fechaCorta(i.creada).split(' · ')[0]))))

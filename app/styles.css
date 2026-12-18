@@ -107,6 +107,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--acento); ou
   background: var(--superficie); border: 1px solid var(--borde); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer;
 }
 .chip[aria-pressed="true"] { background: var(--chip-on); border-color: var(--acento); font-weight: 600; }
+/* Proyecto y serie: segunda y tercera fila de filtros, más discretas que la de marca. */
+.chip-sec { font-size: .8rem; padding: 4px 10px; min-height: 32px; }
+.pagina-lista > .filtros + .filtros { padding-top: 0; }
 .punto { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c, #5A6070); display: inline-block; }
 .cuenta { margin-left: auto; font-size: .75rem; font-weight: 400; color: var(--suave); }
 

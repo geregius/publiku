@@ -1,7 +1,7 @@
 // Service worker: la app abre sin señal. Primero intenta la red (para
 // tener siempre la última versión) y si no responde en 3 s usa la copia.
 // Nunca guarda las llamadas a la hoja (son POST a otro dominio).
-const CACHE = 'contenido-20261217e';
+const CACHE = 'contenido-20261218a';
 const ARCHIVOS = [
   './', './index.html', './styles.css?v=20261217e', './manifest.webmanifest',
   './js/main.js?v=20261217e', './js/util.js', './js/almacen.js', './js/api.js', './js/estado.js',

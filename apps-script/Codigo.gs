@@ -23,7 +23,9 @@ var COLUMNAS = {
   Marcas: ['id', 'nombre', 'color', 'ig_usuario', 'tt_usuario', 'fb_usuario', 'activa'],
   Ideas: ['id', 'creada', 'marca', 'titulo', 'linea', 'gancho', 'guion', 'formato', 'redes',
     'copy_ig', 'copy_tt', 'copy_fb', 'hashtags', 'video_drive', 'estado', 'planeada',
-    'pub_ig', 'pub_tt', 'pub_fb', 'url_ig', 'url_tt', 'url_fb', 'notas', 'actualizada'],
+    'pub_ig', 'pub_tt', 'pub_fb', 'url_ig', 'url_tt', 'url_fb', 'notas', 'actualizada',
+    // Agregadas el 2026-12-18: van al final para no mover las columnas que ya existen.
+    'proyecto', 'serie'],
   Metricas: ['id_idea', 'red', 'fecha', 'vistas', 'likes', 'comentarios', 'compartidos',
     'guardados', 'fuente', 'registrada']
 };
@@ -39,7 +41,7 @@ var NUMEROS = ['vistas', 'likes', 'comentarios', 'compartidos', 'guardados'];
 /** Campos de una idea que la app puede escribir. */
 var EDITABLES = ['marca', 'titulo', 'linea', 'gancho', 'guion', 'formato', 'redes',
   'copy_ig', 'copy_tt', 'copy_fb', 'hashtags', 'video_drive', 'estado', 'planeada',
-  'pub_ig', 'pub_tt', 'pub_fb', 'url_ig', 'url_tt', 'url_fb', 'notas'];
+  'pub_ig', 'pub_tt', 'pub_fb', 'url_ig', 'url_tt', 'url_fb', 'notas', 'proyecto', 'serie'];
 
 var MAX_TEXTO = 5000;
 var MAX_OPS = 200;
@@ -478,6 +480,7 @@ function validarCampo_(ctx, k, v) {
     var ids = leerFilas_(ctx.marcas).map(function (m) { return String(m.id); });
     if (ids.indexOf(v) < 0) throw falla_('Marca desconocida');
   }
+  if (k === 'proyecto' || k === 'serie') v = v.replace(/\s+/g, ' ').trim().slice(0, 60);
   if (k === 'estado' && ESTADOS.indexOf(v) < 0) throw falla_('Estado inválido');
   if (k === 'formato' && v && FORMATOS.indexOf(v) < 0) throw falla_('Formato inválido');
   if (k === 'redes') {

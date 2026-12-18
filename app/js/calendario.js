@@ -1,8 +1,9 @@
 // Calendario: ideas con fecha planeada en la semana, por día y marca.
-import { estado, marcas, marcaPorId, etiquetaEstado } from './estado.js';
+import { estado, marcaPorId, etiquetaEstado } from './estado.js';
+import { barraFiltros, pasaFiltro } from './inicio.js';
 import { h, colorSeguro, aFecha, hora, nombreDia, rangoSemana, diaTexto } from './util.js';
 
-const s = { base: new Date(), marca: '' };
+const s = { base: new Date() };
 
 export function vistaCalendario() {
   const el = h('div', { class: 'pagina pila' });
@@ -10,7 +11,7 @@ export function vistaCalendario() {
   function pintar() {
     const { inicio, texto } = rangoSemana(s.base);
     const hoy = diaTexto();
-    const ideas = estado().datos.ideas.filter((i) => i.planeada && i.estado !== 'Descartado' && (!s.marca || i.marca === s.marca));
+    const ideas = estado().datos.ideas.filter((i) => i.planeada && i.estado !== 'Descartado' && pasaFiltro(i));
 
     const dias = Array.from({ length: 7 }, (_, n) => {
       const d = new Date(inicio);
@@ -28,7 +29,7 @@ export function vistaCalendario() {
             h('span', { class: 'punto', style: { '--c': colorSeguro(m?.color) } }),
             h('span', { class: 'carta-texto' },
               h('strong', {}, i.titulo || i.linea || '(sin título)'),
-              h('small', {}, [conHora ? hora(f) : 'Sin hora', m?.nombre, String(i.redes || '').replaceAll(',', ' '), etiquetaEstado(i.estado)].filter(Boolean).join(' · '))));
+              h('small', {}, [conHora ? hora(f) : 'Sin hora', m?.nombre, i.serie || i.proyecto, String(i.redes || '').replaceAll(',', ' '), etiquetaEstado(i.estado)].filter(Boolean).join(' · '))));
         }) : h('p', { class: 'vacio' }, 'Nada programado'));
     });
 
@@ -39,10 +40,7 @@ export function vistaCalendario() {
         h('strong', {}, texto),
         h('button', { type: 'button', class: 'btn-icono', 'aria-label': 'Semana siguiente', onclick: () => mover(1) }, '›'),
         h('button', { type: 'button', class: 'btn chico', onclick: () => { s.base = new Date(); pintar(); } }, 'Hoy')),
-      h('div', { class: 'filtros' }, [{ id: '', nombre: 'Todas' }, ...marcas()].map((m) => h('button', {
-        type: 'button', class: 'chip', 'aria-pressed': String(s.marca === m.id),
-        onclick: () => { s.marca = m.id; pintar(); }
-      }, m.id ? h('span', { class: 'punto', style: { '--c': colorSeguro(m.color) } }) : null, m.nombre))),
+      ...barraFiltros(pintar),
       ...dias);
   }
 

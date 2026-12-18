@@ -130,6 +130,30 @@ docs/pruebas.md              lista de pruebas en Android y iPhone
 docs/revision-seguridad.md   reporte de la revisión de seguridad
 ```
 
+## Proyecto y serie (2026-12-18)
+
+Pedido de Rafael: ver el contenido **por proyecto** (la marca `konektu` agrupa
+Konektu, Citu, Prospecta y los demás) y por serie.
+
+- Dos columnas nuevas en Ideas, opcionales y de texto libre (máx. 60
+  caracteres): **`proyecto`** y **`serie`**. Van **al final** de
+  `COLUMNAS.Ideas` (después de `actualizada`) para que «Configurar hoja» las
+  agregue sin mover las existentes. Están en `EDITABLES`.
+- **App:** un solo filtro compartido por Ideas, Producción y Calendario
+  (`filtro` y `barraFiltros` en `app/js/inicio.js`): fila de marcas y, debajo,
+  fila de proyectos (solo los que existan en esa marca) y fila de series del
+  proyecto elegido. Con un proyecto elegido, Producción ordena por fecha
+  planeada. Cada renglón muestra proyecto y serie; el formulario de edición
+  los pide con sugerencias de los ya usados.
+- **Herramienta:** `nueva` y `editar` aceptan `proyecto` y `serie`;
+  `ideas --proyecto x --serie y` filtra (sin distinguir mayúsculas). Si `nueva`
+  no recibe proyecto, usa `--proyecto` o el nombre de la carpeta desde donde se
+  anota (sin «Proyecto »).
+- **Para activarlo en la hoja real** (pasos de Rafael): pegar el
+  `apps-script/Codigo.gs` nuevo, menú Publiku → Configurar hoja (agrega las
+  columnas) e Implementar → Gestionar implementaciones → Nueva versión. Antes de
+  eso la API descarta los dos campos sin avisar.
+
 ## Conexión con los demás proyectos (2026-12-17)
 
 Pedido de Rafael: que todos sus proyectos anoten y programen ideas y
