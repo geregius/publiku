@@ -31,8 +31,10 @@ Wake Lock, «Ya lo grabé» → Grabado. **Estados de Metricool**: «Programado 
 Metricool» y «Publicado en Metricool» (hoja, API, app y herramienta:
 `programar … --metricool`, `estado <id> "<estado>"`); la limpieza de Drive cuenta
 los dos «Publicado» (si no hay fechas por red usa `planeada` o `actualizada`).
-**Requiere pegar el `Codigo.gs` nuevo, ejecutar `configurar` (lista de estados
-de la hoja) y publicar versión nueva de la Web App.**
+**Hoja actualizada el 2026-12-18**: Rafael pegó el `Codigo.gs` nuevo, ejecutó
+`configurar` y publicó versión nueva de la Web App (misma URL). Comprobado sin
+escribir datos: la API acepta «Programado en Metricool» y rechaza estados
+inventados.
 
 **Enlaces directos (2026-12-17):** `contenido.mjs` imprime `https://publiku.konektu.co/#/idea/<id>`
 en `nueva`, `ver`, `editar` y `programar`; la skill `/contenido` (ahora también
